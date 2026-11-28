@@ -1,0 +1,53 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cam Kırma Destek</title><link rel="stylesheet" href="/style.css"></head><body>
+<div class="band"><div class="wrap">
+  <div>
+    <div class="eyebrow">iOS oyunu · iOS game</div>
+    <h1>Cam Kırma Destek</h1>
+    <p class="meta">Soru, hata bildirimi ve önerileriniz için / For questions, bug reports and ideas</p>
+  </div>
+  <div class="contact">
+    <span class="label">E-posta / Email</span>
+    <span class="mail" id="mail">ahmet.karaaslan2306@gmail.com</span>
+    <button type="button" id="copy">Kopyala / Copy</button>
+  </div>
+  <p class="meta">Genellikle birkaç gün içinde yanıt verilir. Hata bildiriyorsanız iPhone modelinizi, iOS sürümünüzü ve seviye numarasını yazmanız çözümü hızlandırır.</p>
+  <nav><a href="#tr">Türkçe</a><a href="#en">English</a><a href="/gizlilik/">Gizlilik Politikası / Privacy Policy</a></nav>
+</div></div>
+<div class="wrap">
+<section id="tr">
+  <h2>Sık sorulan sorular</h2>
+  <h3>Canlarım bitti, ne yapabilirim?</h3>
+  <p>Her 20 dakikada bir can yenilenir (en fazla 5). Altınla hemen doldurabilir ya da ödüllü reklam izleyebilirsiniz.</p>
+  <h3>Ses gelmiyor.</h3>
+  <p>⚙️ Ayarlar'da Ses'in açık olduğunu ve telefonunuzun ses seviyesinin kısık olmadığını kontrol edin.</p>
+  <h3>Dili nasıl değiştiririm?</h3>
+  <p>Haritadaki ⚙️ Ayarlar düğmesinden Türkçe veya English seçin.</p>
+  <h3>Reklam izni tercihimi nasıl değiştiririm?</h3>
+  <p>⚙️ Ayarlar → Gizlilik Seçenekleri'nden reklam onayınızı istediğiniz zaman değiştirebilirsiniz (bu seçenek yalnızca gerekli olan bölgelerde görünür).</p>
+  <h3>İlerlemem kaybolur mu?</h3>
+  <p>İlerlemeniz yalnızca cihazınızda saklanır. Uygulamayı silerseniz ilerlemeniz de silinir.</p>
+</section>
+<section id="en">
+  <h2>Frequently asked questions</h2>
+  <h3>I'm out of lives. What can I do?</h3>
+  <p>One life refills every 20 minutes (up to 5). You can refill instantly with coins or by watching a rewarded ad.</p>
+  <h3>There is no sound.</h3>
+  <p>Check that Sound is On in ⚙️ Settings and that your phone's volume is turned up.</p>
+  <h3>How do I change the language?</h3>
+  <p>Tap ⚙️ Settings on the map and choose Türkçe or English.</p>
+  <h3>How do I change my ad consent choice?</h3>
+  <p>Go to ⚙️ Settings → Privacy Options at any time (shown only in regions where it is required).</p>
+  <h3>Will I lose my progress?</h3>
+  <p>Progress is stored only on your device. Deleting the app also deletes your progress.</p>
+</section>
+</div>
+<script>
+document.getElementById('copy').addEventListener('click', function () {
+  var btn = this, text = document.getElementById('mail').textContent;
+  function selectIt() { var r = document.createRange(); r.selectNodeContents(document.getElementById('mail')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  try {
+    navigator.clipboard.writeText(text).then(function () { btn.textContent = 'Kopyalandı / Copied'; }, selectIt);
+  } catch (e) { selectIt(); }
+});
+</script>
+</body></html>
