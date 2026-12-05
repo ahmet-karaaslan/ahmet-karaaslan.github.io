@@ -1,0 +1,53 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Robot Süpürgem Destek</title><link rel="stylesheet" href="/style.css"></head><body>
+<div class="band"><div class="wrap">
+  <div>
+    <div class="eyebrow">iOS oyunu · iOS game</div>
+    <h1>Robot Süpürgem Destek</h1>
+    <p class="meta">Soru, hata bildirimi ve önerileriniz için / For questions, bug reports and ideas</p>
+  </div>
+  <div class="contact">
+    <span class="label">E-posta / Email</span>
+    <span class="mail" id="mail">ahmet.karaaslan2306@gmail.com</span>
+    <button type="button" id="copy">Kopyala / Copy</button>
+  </div>
+  <p class="meta">Genellikle birkaç gün içinde yanıt verilir. Hata bildiriyorsanız iPhone modelinizi, iOS sürümünüzü ve bölüm numarasını yazmanız çözümü hızlandırır.</p>
+  <nav><a href="#tr">Türkçe</a><a href="#en">English</a><a href="/robot-supurgem/gizlilik/">Gizlilik Politikası / Privacy Policy</a></nav>
+</div></div>
+<div class="wrap">
+<section id="tr">
+  <h2>Sık sorulan sorular</h2>
+  <h3>Robotu nasıl sürerim?</h3>
+  <p>Parmağınızı gitmek istediğiniz yöne kaydırın ve ekranda tutun. Robot o yöne döner ve ilerler; parmağınızı kaldırınca durur.</p>
+  <h3>Kedi beni sürekli yakalıyor.</h3>
+  <p>Kedi yakına gelince çömelir, sonra sıçrar: çömeldiğini görünce yana kaçın. Mobilyaların altı ve şarj istasyonunun mavi alanı güvenlidir. Lazer, kurmalı fare, kedi otu ve karton kutu kedileri oyalar.</p>
+  <h3>Ses gelmiyor.</h3>
+  <p>Ana menüde Ses'in açık olduğunu ve telefonunuzun ses seviyesinin kısık olmadığını kontrol edin.</p>
+  <h3>Reklam izni tercihimi nasıl değiştiririm?</h3>
+  <p>Ana menüdeki “Gizlilik seçenekleri” düğmesinden (yalnızca gerekli bölgelerde görünür) ya da iPhone Ayarlar → Gizlilik ve Güvenlik → İzleme bölümünden değiştirebilirsiniz.</p>
+  <h3>İlerlemem kaybolur mu?</h3>
+  <p>İlerlemeniz yalnızca cihazınızda saklanır. Uygulamayı silerseniz ilerlemeniz de silinir.</p>
+</section>
+<section id="en">
+  <h2>Frequently asked questions</h2>
+  <h3>How do I drive the robot?</h3>
+  <p>Swipe towards where you want to go and keep your finger on the screen. The robot turns and drives that way, and stops when you lift your finger.</p>
+  <h3>The cat keeps catching me.</h3>
+  <p>A cat crouches before it pounces: when you see it crouch, dodge sideways. Under furniture and the blue field of the charging dock you are safe. The laser, wind-up mouse, catnip and cardboard box keep cats busy.</p>
+  <h3>There is no sound.</h3>
+  <p>Check that Sound is on in the main menu and that your phone's volume is turned up.</p>
+  <h3>How do I change my ad consent choice?</h3>
+  <p>Use the “Privacy options” button in the main menu (shown only where required) or iPhone Settings → Privacy &amp; Security → Tracking.</p>
+  <h3>Will I lose my progress?</h3>
+  <p>Progress is stored only on your device. Deleting the app also deletes your progress.</p>
+</section>
+</div>
+<script>
+document.getElementById('copy').addEventListener('click', function () {
+  var btn = this, text = document.getElementById('mail').textContent;
+  function selectIt() { var r = document.createRange(); r.selectNodeContents(document.getElementById('mail')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  try {
+    navigator.clipboard.writeText(text).then(function () { btn.textContent = 'Kopyalandı / Copied'; }, selectIt);
+  } catch (e) { selectIt(); }
+});
+</script>
+</body></html>
