@@ -47,6 +47,20 @@
   #crashTitle { color: #c0392b; }
   .bar { height: 10px; background: #dde6ee; border-radius: 6px; overflow: hidden; margin: 14px 0 4px; }
   .bar div { height: 100%; width: 0; background: #ff6a3d; transition: width .2s; }
+  #mini { position: fixed; top: calc(env(safe-area-inset-top) + 50px); right: calc(env(safe-area-inset-right) + 10px); width: 150px; height: 150px; border-radius: 50%; border: 2px solid rgba(255,255,255,.7); box-shadow: 0 4px 14px rgba(0,0,0,.35); z-index: 5; cursor: pointer; touch-action: none; background: #0a1410; }
+  @media (max-height: 520px) {
+    #mini { width: 118px; height: 118px; }
+    #throttle { height: 150px; } #throttleLbl { bottom: calc(env(safe-area-inset-bottom) + 184px); }
+    #btns button { height: 30px; font-size: 11px; } #btns { gap: 5px; }
+  }
+  #setPanel { position: fixed; top: calc(env(safe-area-inset-top) + 50px); left: 50%; transform: translateX(-50%); width: min(340px, calc(100% - 24px)); background: rgba(12,22,32,.88); color: #fff; border-radius: 16px; padding: 14px 16px 10px; z-index: 9; display: none; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-size: 13px; }
+  #setPanel h3 { margin: 0 0 8px; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
+  #setPanel h3 button { border: 0; background: #ff6a3d; color: #fff; font-weight: 700; border-radius: 8px; padding: 5px 12px; cursor: pointer; }
+  #setPanel label { display: block; margin: 9px 0 2px; font-weight: 600; }
+  #setPanel label span { float: right; opacity: .75; font-variant-numeric: tabular-nums; }
+  #setPanel input[type=range] { width: 100%; accent-color: #ff6a3d; }
+  #setPanel .reset { margin-top: 10px; border: 0; background: rgba(255,255,255,.15); color: #fff; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-weight: 600; }
+  .credit { margin-top: 12px; font-size: 12.5px; color: #5d6d7e; font-weight: 600; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -65,6 +79,7 @@
     <div class="pill"><small>G</small><span id="pG">1.0</span></div>
   </div>
   <div id="topR">
+    <button id="setBtn" class="pill">⚙️</button>
     <button id="camBtn" class="pill">🎥 Kokpit</button>
     <button id="menuBtn" class="pill">☰</button>
   </div>
@@ -86,12 +101,22 @@
 <div id="throttle"><div id="abZone"></div><div id="throttleFill"></div></div>
 <div id="stickBase"><div id="stickKnob"></div></div>
 <div id="toast"></div>
-<div id="attrib">Uydu: Esri, Maxar, Earthstar Geographics · Yükseklik: Mapzen / AWS Terrain Tiles · Pistler: OurAirports</div>
+<div id="setPanel">
+  <h3>Ayarlar <button id="setClose">Tamam</button></h3>
+  <label>Kumanda hassasiyeti <span id="vSens"></span></label><input type="range" id="sSens" min="0.2" max="1.5" step="0.05">
+  <label>Kumanda yumuşaklığı <span id="vSmooth"></span></label><input type="range" id="sSmooth" min="0" max="1" step="0.05">
+  <label>Kamera uzaklığı <span id="vDist"></span></label><input type="range" id="sDist" min="7" max="60" step="1">
+  <label>Kamera yüksekliği <span id="vHeight"></span></label><input type="range" id="sHeight" min="0" max="15" step="0.5">
+  <label>Görüş açısı (FOV) <span id="vFov"></span></label><input type="range" id="sFov" min="40" max="90" step="1">
+  <button class="reset" id="setReset">Varsayılana dön</button>
+</div>
+<canvas id="mini" width="300" height="300" title="Haritaya dokun: yakınlaştır/uzaklaştır"></canvas>
+<div id="attrib">Uydu: Esri, Maxar, Earthstar Geographics · Yükseklik: Mapzen / AWS Terrain Tiles · Pistler: OurAirports · Binalar: © OpenStreetMap katkıcıları, OpenFreeMap</div>
 
 <div id="overlay">
   <div class="card" id="menuCard">
     <h1>✈️ Dağ Uçuşu</h1>
-    <p>Gerçek uydu görüntüsü ve gerçek dağlar: Antalya, Toroslar ve Akdeniz. Nereden başlamak istersin?</p>
+    <p>Gerçek uydu görüntüsü, gerçek dağlar ve 3D binalar. Nereden başlamak istersin?</p>
     <div class="starts">
       <button data-start="ayt">Antalya Havalimanı<small>Pist 36R · kalkış</small></button>
       <button data-start="gzp">Gazipaşa-Alanya<small>Pist 08 · dağların dibinde</small></button>
@@ -99,16 +124,22 @@
       <button data-start="ship" class="ship">Uçak Gemisi<small>Katapult kalkışı</small></button>
       <button data-start="appr" class="air">Antalya'ya iniş<small>Pist 36R · son yaklaşma</small></button>
       <button data-start="mtn" class="air">Toroslar üzerinde<small>Havada · 2000 m</small></button>
+      <button data-start="ist">İstanbul Havalimanı<small>Pist 35L · 3D şehir</small></button>
+      <button data-start="saw">Sabiha Gökçen<small>Pist 06L · Anadolu yakası</small></button>
+      <button data-start="esb">Ankara Esenboğa<small>Pist 03R · 952 m rakım</small></button>
+      <button data-start="ela">Elazığ<small>Pist 07 · Doğu Anadolu</small></button>
     </div>
     <details class="keys">
       <summary>Kontroller</summary>
       <b>Uçuş:</b> W/S (↑/↓) burun · A/D (←/→) yatış · Q/E dümen ve yerde burun tekerleği<br>
       <b>Motor:</b> Shift / Ctrl gaz · %87 üstü art yakıcı<br>
       <b>Sistemler:</b> G iniş takımı · F flap indir · V flap topla · B hava freni · H iniş kancası · Boşluk (basılı) teker freni · K katapult<br>
-      <b>Diğer:</b> C kamera · M menü · fareyle sürükle: etrafa bak<br>
+      <b>Diğer:</b> C kamera · M menü · fareyle sürükle: etrafa bak · sağ üstteki haritaya dokun: yakınlaştır<br><b>Kokpit:</b> takım, kanca, flap kolları ve hava freni anahtarına tıklayarak da kumanda edebilirsin<br>
       <b>Dokunmatik:</b> sol tarafta parmakla yönlendir, sağdaki çubuk gaz, soldaki düğmeler sistemler<br>
       <b>İniş:</b> takım aşağı, flap 2, ~140–150 kt, 3° süzülüş (PAPI: 2 beyaz 2 kırmızı), dikey hız 3.5 m/s altında. Gemiye kanca ile in.
     </details>
+    <button class="main sec" id="menuSetBtn" style="font-size:14px;padding:9px 18px">⚙️ Ayarlar</button>
+    <div class="credit">Tasarım: Ahmet Karaaslan</div>
   </div>
   <div class="card" id="loadCard" style="display:none">
     <h1>🛰️ Arazi yükleniyor</h1>
@@ -123,6 +154,144 @@
   </div>
 </div>
 
+<script type="text/plain" id="bworker">
+const cache = new Map(), td = new TextDecoder();
+function vi(r) { let v = 0, m = 1, c; do { c = r.b[r.p++]; v += (c & 127) * m; m *= 128; } while (c & 128); return v; }
+function skip(r, wt) { if (wt === 0) vi(r); else if (wt === 1) r.p += 8; else if (wt === 2) { const l = vi(r); r.p += l; } else if (wt === 5) r.p += 4; else throw new Error('wt ' + wt); }
+function packed(r) { const l = vi(r), e = r.p + l, o = []; while (r.p < e) o.push(vi(r)); return o; }
+function str(r) { const l = vi(r), s = td.decode(r.b.subarray(r.p, r.p + l)); r.p += l; return s; }
+function value(r, end) {
+  let v = null;
+  while (r.p < end) {
+    const t = vi(r), f = Math.floor(t / 8), wt = t & 7;
+    if (f === 1) v = str(r);
+    else if (f === 2) { v = new DataView(r.b.buffer, r.b.byteOffset + r.p, 4).getFloat32(0, true); r.p += 4; }
+    else if (f === 3) { v = new DataView(r.b.buffer, r.b.byteOffset + r.p, 8).getFloat64(0, true); r.p += 8; }
+    else if (f === 4 || f === 5) v = vi(r);
+    else if (f === 6) { const n = vi(r); v = n % 2 ? -(n + 1) / 2 : n / 2; }
+    else if (f === 7) v = !!vi(r);
+    else skip(r, wt);
+  }
+  return v;
+}
+function layer(r, end) {
+  const L = { name: '', feats: [], keys: [], vals: [], extent: 4096 };
+  while (r.p < end) {
+    const t = vi(r), f = Math.floor(t / 8), wt = t & 7;
+    if (f === 1) L.name = str(r);
+    else if (f === 2) { const l = vi(r); L.feats.push([r.p, r.p + l]); r.p += l; }
+    else if (f === 3) L.keys.push(str(r));
+    else if (f === 4) { const l = vi(r), e = r.p + l; L.vals.push(value(r, e)); r.p = e; }
+    else if (f === 5) L.extent = vi(r);
+    else skip(r, wt);
+  }
+  return L;
+}
+function feature(r, end) {
+  let tags = [], geom = [], type = 0;
+  while (r.p < end) {
+    const t = vi(r), f = Math.floor(t / 8), wt = t & 7;
+    if (f === 2 && wt === 2) tags = packed(r); else if (f === 3) type = vi(r); else if (f === 4 && wt === 2) geom = packed(r); else skip(r, wt);
+  }
+  return { tags, geom, type };
+}
+function rings(g) {
+  const out = []; let x = 0, y = 0, i = 0, ring = null;
+  while (i < g.length) {
+    const c = g[i] & 7, n = g[i] >>> 3; i++;
+    if (c === 1 || c === 2) for (let k = 0; k < n; k++) {
+      const dx = g[i++], dy = g[i++]; x += (dx >>> 1) ^ -(dx & 1); y += (dy >>> 1) ^ -(dy & 1);
+      if (c === 1) { ring = []; out.push(ring); } ring.push(x, y);
+    }
+  }
+  return out;
+}
+function area(p) { let a = 0; const n = p.length / 2; for (let i = 0; i < n; i++) { const j = (i + 1) % n; a += p[i * 2] * p[j * 2 + 1] - p[j * 2] * p[i * 2 + 1]; } return a / 2; }
+function tri(p, out) {
+  const n = p.length / 2; if (n < 3) return;
+  if (n > 120) { for (let i = 1; i < n - 1; i++) out.push(0, i, i + 1); return; }
+  const idx = []; for (let i = 0; i < n; i++) idx.push(i);
+  const X = i => p[i * 2], Y = i => p[i * 2 + 1];
+  const cr = (a, b, c) => (X(b) - X(a)) * (Y(c) - Y(a)) - (Y(b) - Y(a)) * (X(c) - X(a));
+  let guard = 0;
+  while (idx.length > 3 && guard++ < n * 4) {
+    let found = false;
+    for (let k = 0; k < idx.length; k++) {
+      const a = idx[(k + idx.length - 1) % idx.length], b = idx[k], c = idx[(k + 1) % idx.length];
+      if (cr(a, b, c) <= 0) continue;
+      let inside = false;
+      for (const m of idx) { if (m === a || m === b || m === c) continue; if (cr(a, b, m) >= 0 && cr(b, c, m) >= 0 && cr(c, a, m) >= 0) { inside = true; break; } }
+      if (inside) continue;
+      out.push(a, b, c); idx.splice(k, 1); found = true; break;
+    }
+    if (!found) break;
+  }
+  for (let i = 1; i < idx.length - 1; i++) out.push(idx[0], idx[i], idx[i + 1]);
+}
+const lin = c => Math.pow(c, 2.2);
+const WALLS = [[0.88, 0.86, 0.81], [0.92, 0.88, 0.78], [0.83, 0.79, 0.73], [0.9, 0.82, 0.72], [0.8, 0.82, 0.84], [0.93, 0.92, 0.88], [0.86, 0.76, 0.68]];
+function build(buf, size, minH) {
+  const r = { b: buf, p: 0 }, layers = [];
+  while (r.p < buf.length) {
+    const t = vi(r), f = Math.floor(t / 8), wt = t & 7;
+    if (f === 3 && wt === 2) { const l = vi(r), e = r.p + l; const L = layer(r, e); r.p = e; if (L.name === 'building') layers.push(L); }
+    else skip(r, wt);
+  }
+  const pos = [], nor = [], col = [], bld = [];
+  for (const L of layers) {
+    const sc = size / L.extent;
+    for (const [s0, e0] of L.feats) {
+      r.p = s0; const F = feature(r, e0); if (F.type !== 3) continue;
+      const pr = {}; for (let i = 0; i < F.tags.length; i += 2) pr[L.keys[F.tags[i]]] = L.vals[F.tags[i + 1]];
+      if (pr.hide_3d) continue;
+      let h = +pr.render_height || 0; const mh = +pr.render_min_height || 0;
+      if (!h) h = 8; h = Math.max(h, 3);
+      if (h < minH || h <= mh) continue;
+      for (const ring of rings(F.geom)) {
+        const a = area(ring); if (a <= 0) continue;
+        const n = ring.length / 2; let cx = 0, cy = 0;
+        for (let i = 0; i < n; i++) { cx += ring[i * 2]; cy += ring[i * 2 + 1]; }
+        cx /= n; cy /= n;
+        if (cx < 0 || cy < 0 || cx >= L.extent || cy >= L.extent) continue;
+        if (a * sc * sc < 10) continue;
+        const hash = Math.abs(Math.sin(cx * 12.9898 + cy * 78.233) * 43758.5453) % 1;
+        let w = WALLS[Math.floor(hash * WALLS.length)];
+        if (typeof pr.colour === 'string' && /^#[0-9a-f]{6}$/i.test(pr.colour)) { const v = parseInt(pr.colour.slice(1), 16); w = [(v >> 16 & 255) / 255, (v >> 8 & 255) / 255, (v & 255) / 255]; }
+        const roof = h < 13 && hash > 0.45 ? [0.66, 0.36, 0.27] : [0.6 + hash * 0.1, 0.6 + hash * 0.1, 0.58 + hash * 0.1];
+        const W = w.map(lin), Wd = w.map(c => lin(c * 0.72)), RF = roof.map(lin);
+        const v0 = pos.length / 3, yb = mh > 0 ? mh : -5, yt = h;
+        for (let i = 0; i < n; i++) {
+          const j = (i + 1) % n, x0 = ring[i * 2] * sc, z0 = ring[i * 2 + 1] * sc, x1 = ring[j * 2] * sc, z1 = ring[j * 2 + 1] * sc;
+          const dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz); if (len < 0.05) continue;
+          const nx = dz / len, nz = -dx / len, shade = 0.86 + 0.14 * Math.abs(nx);
+          const A = [x0, yb, z0], B = [x1, yb, z1], C = [x1, yt, z1], D = [x0, yt, z0];
+          for (const [P, top] of [[A, 0], [C, 1], [B, 0], [A, 0], [D, 1], [C, 1]]) {
+            pos.push(P[0], P[1], P[2]); nor.push(nx, 0, nz);
+            const cc = top ? W : Wd; col.push(cc[0] * shade, cc[1] * shade, cc[2] * shade);
+          }
+        }
+        const tris = []; tri(ring, tris);
+        for (const k of tris) { pos.push(ring[k * 2] * sc, yt, ring[k * 2 + 1] * sc); nor.push(0, 1, 0); col.push(RF[0], RF[1], RF[2]); }
+        bld.push(v0, pos.length / 3 - v0, cx * sc, cy * sc);
+      }
+    }
+  }
+  return { pos: new Float32Array(pos), nor: new Float32Array(nor), col: new Float32Array(col), bld: new Float32Array(bld) };
+}
+onmessage = async e => {
+  const { id, url, size, minH } = e.data;
+  try {
+    let buf = cache.get(url);
+    if (!buf) {
+      const res = await fetch(url); if (!res.ok) throw new Error('HTTP ' + res.status);
+      buf = new Uint8Array(await res.arrayBuffer()); cache.set(url, buf);
+      if (cache.size > 40) cache.delete(cache.keys().next().value);
+    }
+    const o = build(buf, size, minH);
+    postMessage({ id, ...o }, [o.pos.buffer, o.nor.buffer, o.col.buffer, o.bld.buffer]);
+  } catch (err) { postMessage({ id, err: String(err) }); }
+};
+</script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -138,14 +307,16 @@ const D2R = Math.PI / 180, KT = 1.943844, FT = 3.28084;
 // Coğrafya: Web Mercator karoları → yerel metre koordinatları
 // x = doğu, z = güney, y = yukarı (deniz seviyesi 0)
 // =====================================================================
-const RE = 6378137, LAT0 = 36.9, LON0 = 30.8, KS = Math.cos(LAT0 * D2R), HALF = Math.PI * RE;
+const RE = 6378137, HALF = Math.PI * RE;
 const mercY = lat => Math.log(Math.tan(Math.PI / 4 + lat * D2R / 2)) * RE;
-const X0 = LON0 * D2R * RE, Y0 = mercY(LAT0);
+let LAT0, LON0, KS, X0, Y0, TW;
 const ll2w = (lat, lon) => V3(KS * (lon * D2R * RE - X0), 0, KS * (Y0 - mercY(lat)));
 const tileM = zoom => 2 * HALF / 2 ** zoom;
 const w2tile = (x, z, zoom) => { const tm = tileM(zoom); return [(x / KS + X0 + HALF) / tm, (HALF - (Y0 - z / KS)) / tm]; };
 const tileOrigin = (tx, ty, zoom) => { const tm = tileM(zoom); return [KS * (-HALF + tx * tm - X0), KS * (Y0 - (HALF - ty * tm))]; };
-const ZD = 12, TW = tileM(ZD) * KS;
+const ZD = 12;
+function setProj(lat, lon) { LAT0 = lat; LON0 = lon; KS = Math.cos(lat * D2R); X0 = lon * D2R * RE; Y0 = mercY(lat); TW = tileM(ZD) * KS; }
+setProj(36.9, 30.8);
 
 // ---------- Yükseklik verisi (Terrarium PNG) ----------
 const dem = new Map();
@@ -189,19 +360,36 @@ const RW_DATA = [
   { ap: 'Antalya', a: '18R', b: '36L', A: [36.915699, 30.7924], B: [36.889, 30.7887], eA: 172, eB: 176 },
   { ap: 'Isparta', a: '05', b: '23', A: [37.8465996, 30.3554001], B: [37.8642006, 30.3813992], eA: 2827, eB: 2835 },
   { ap: 'Gazipaşa', a: '08', b: '26', A: [36.2978287, 32.2885017], B: [36.3004983, 32.3105011], eA: 92, eB: 92 },
+  { ap: 'Elazığ', a: '07', b: '25', A: [38.5943985, 39.2647552], B: [38.6008911, 39.2981796], eA: 2927, eB: 2890 },
+  { ap: 'Esenboğa', a: '03L', b: '21R', A: [40.117802, 32.9837], B: [40.142399, 33.007198], eA: 3100, eB: 3123 },
+  { ap: 'Esenboğa', a: '03R', b: '21L', A: [40.1141014, 32.9832001], B: [40.1413002, 33.0091018], eA: 3097, eB: 3125, W: 60 },
+  { ap: 'Sabiha Gökçen', a: '06L', b: '24R', A: [40.8927, 29.2934], B: [40.9044, 29.325001], eA: 293, eB: 304 },
+  { ap: 'Sabiha Gökçen', a: '06R', b: '24L', A: [40.884846, 29.302591], B: [40.898762, 29.340384], eA: 289, eB: 289, W: 60 },
+  { ap: 'İstanbul', a: '09', b: '27', A: [41.253693, 28.766272], B: [41.254063, 28.800018], eA: 274, eB: 274 },
+  { ap: 'İstanbul', a: '16L', b: '34R', A: [41.2985992, 28.7091999], B: [41.2649002, 28.7098999], eA: 218, eB: 325 },
+  { ap: 'İstanbul', a: '16R', b: '34L', A: [41.2985992, 28.7067509], B: [41.2648392, 28.7074108], eA: 218, eB: 325, W: 60 },
+  { ap: 'İstanbul', a: '17L', b: '35R', A: [41.2988281, 28.7270393], B: [41.2619209, 28.7277603], eA: 202, eB: 310, W: 60 },
+  { ap: 'İstanbul', a: '17R', b: '35L', A: [41.2988014, 28.7245007], B: [41.2619019, 28.7252998], eA: 202, eB: 310 },
+  { ap: 'İstanbul', a: '18', b: '36', A: [41.2897987, 28.7562008], B: [41.2621994, 28.7567005], eA: 221, eB: 309 },
 ];
-const runways = RW_DATA.map(r => {
-  const A = ll2w(...r.A), B = ll2w(...r.B), d = B.clone().sub(A), L = d.length(); d.divideScalar(L);
-  return { ...r, A, B, d, L, W: 45, left: V3(d.z, 0, -d.x), eA: r.eA / FT, eB: r.eB / FT };
-});
-const AIRPORTS = [...new Set(runways.map(r => r.ap))].map(name => {
-  const rs = runways.filter(r => r.ap === name), c = V3();
-  rs.forEach(r => c.add(r.A).add(r.B)); c.divideScalar(rs.length * 2);
-  return { name, c, elev: rs[0].eA };
-});
+let runways = [], AIRPORTS = [];
+function buildRunwayData() {
+  runways = RW_DATA.map(r => {
+    const A = ll2w(...r.A), B = ll2w(...r.B), d = B.clone().sub(A), L = d.length(); d.divideScalar(L);
+    const c = A.clone().add(B).multiplyScalar(0.5);
+    return { ...r, A, B, d, L, W: r.W || 45, left: V3(d.z, 0, -d.x), eA: r.eA / FT, eB: r.eB / FT, c, rad2: (L / 2 + 700) ** 2 };
+  });
+  AIRPORTS = [...new Set(runways.map(r => r.ap))].map(name => {
+    const rs = runways.filter(r => r.ap === name), c = V3();
+    rs.forEach(r => c.add(r.A).add(r.B)); c.divideScalar(rs.length * 2);
+    return { name, c, elev: rs[0].eA };
+  });
+}
+buildRunwayData();
 function rwElev(r, s) { return r.eA + (r.eB - r.eA) * clamp(s / r.L, 0, 1); }
 function flatten(x, z, h) {
   for (const r of runways) {
+    if ((x - r.c.x) ** 2 + (z - r.c.z) ** 2 > r.rad2) continue;
     const dx = x - r.A.x, dz = z - r.A.z, s = dx * r.d.x + dz * r.d.z, l = Math.abs(dx * r.left.x + dz * r.left.z);
     if (s < -600 || s > r.L + 600 || l > 420) continue;
     const out = s < 0 ? -s : (s > r.L ? s - r.L : 0);
@@ -212,6 +400,7 @@ function flatten(x, z, h) {
 }
 function onPavement(x, z) {
   for (const r of runways) {
+    if ((x - r.c.x) ** 2 + (z - r.c.z) ** 2 > r.rad2) continue;
     const dx = x - r.A.x, dz = z - r.A.z, s = dx * r.d.x + dz * r.d.z, l = Math.abs(dx * r.left.x + dz * r.left.z);
     if (s > -90 && s < r.L + 90 && l < r.W / 2 + 10) return r;
   }
@@ -459,6 +648,60 @@ function placeCloud(c, px, pz, far) {
 }
 
 // =====================================================================
+// 3D binalar (OpenStreetMap / OpenFreeMap vektör karoları, z14)
+// =====================================================================
+const BZ = 14, bTiles = new Map(), bJobs = new Map();
+let bTileURL = null, bInflight = 0, bSeq = 0;
+fetch('https://tiles.openfreemap.org/planet').then(r => r.json()).then(j => { bTileURL = j.tiles[0]; }).catch(() => {});
+const bWorker = (() => { try { return new Worker(URL.createObjectURL(new Blob([$('bworker').textContent], { type: 'text/javascript' }))); } catch (e) { return null; } })();
+const bMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+if (bWorker) bWorker.onmessage = e => {
+  const d = e.data, job = bJobs.get(d.id); bJobs.delete(d.id); bInflight--;
+  if (!job || job.dead) return;
+  const t = bTiles.get(job.key); if (!t || t.job !== job) return;
+  t.job = null;
+  if (d.err) { t.failed = (t.failed || 0) + 1; t.retryAt = performance.now() + 6000; return; }
+  const [ox, oz] = tileOrigin(job.tx, job.ty, BZ), pos = d.pos, bld = d.bld;
+  for (let i = 0; i < bld.length; i += 4) {
+    let h = terrainH(ox + bld[i + 2], oz + bld[i + 3]); if (h !== h) h = 0; h = Math.max(h, 0);
+    const s0 = bld[i] * 3 + 1, s1 = (bld[i] + bld[i + 1]) * 3;
+    for (let k = s0; k < s1; k += 3) pos[k] += h;
+  }
+  if (t.mesh) { scene.remove(t.mesh); t.mesh.geometry.dispose(); t.mesh = null; }
+  if (pos.length) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(d.nor, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(d.col, 3));
+    geo.computeBoundingSphere();
+    t.mesh = new THREE.Mesh(geo, bMat); t.mesh.position.set(ox, 0, oz); t.mesh.receiveShadow = true;
+    scene.add(t.mesh);
+  }
+  t.done = true; t.minH = job.minH; t.count = bld.length / 4;
+};
+function disposeB(t) { if (t.job) t.job.dead = true; if (t.mesh) { scene.remove(t.mesh); t.mesh.geometry.dispose(); } }
+function clearBuildings() { for (const t of bTiles.values()) disposeB(t); bTiles.clear(); }
+function updateBuildings() {
+  if (!bWorker || !bTileURL) return;
+  let gh = terrainH(S.pos.x, S.pos.z); if (gh !== gh) gh = 0;
+  const agl = S.pos.y - Math.max(0, gh), R = agl > 6000 ? -1 : 2;
+  const [fx, fy] = w2tile(S.pos.x, S.pos.z, BZ), cx = Math.floor(fx), cy = Math.floor(fy), want = [];
+  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const ring = Math.max(Math.abs(dx), Math.abs(dy)); want.push({ tx: cx + dx, ty: cy + dy, ring, minH: ring <= 1 ? 0 : 12, key: (cx + dx) + ',' + (cy + dy) }); }
+  want.sort((a, b) => a.ring - b.ring);
+  const keep = new Set(want.map(w => w.key));
+  for (const [key, t] of bTiles) if (!keep.has(key)) { disposeB(t); bTiles.delete(key); }
+  for (const w of want) {
+    let t = bTiles.get(w.key); if (!t) { t = { tx: w.tx, ty: w.ty }; bTiles.set(w.key, t); }
+    if (t.job || (t.done && t.minH <= w.minH) || (t.failed > 3) || (t.retryAt && performance.now() < t.retryAt)) continue;
+    const de = dem.get((w.tx >> 2) + ',' + (w.ty >> 2)); if (!de || de.state !== 'ok') continue;
+    if (bInflight >= 2) break;
+    const job = { id: ++bSeq, key: w.key, tx: w.tx, ty: w.ty, minH: w.minH, dead: false };
+    t.job = job; bJobs.set(job.id, job); bInflight++;
+    bWorker.postMessage({ id: job.id, url: bTileURL.replace('{z}', BZ).replace('{x}', w.tx).replace('{y}', w.ty), size: tileM(BZ) * KS, minH: w.minH });
+  }
+}
+
+// =====================================================================
 // Pistler: işaretler, kenar ışıkları, PAPI
 // =====================================================================
 function runwayTexture(r) {
@@ -493,16 +736,22 @@ function runwayTexture(r) {
 const lightGroups = [];
 const papis = [];
 const spriteMat = (color, size) => { const m = new THREE.SpriteMaterial({ map: glowTex, color, sizeAttenuation: false, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }); return m; };
+const rwGroup = new THREE.Group(); scene.add(rwGroup);
+const rwTexCache = new Map();
+const rwTex = r => { const k = r.ap + r.a; if (!rwTexCache.has(k)) rwTexCache.set(k, runwayTexture(r)); return rwTexCache.get(k); };
+function buildRunwayScene() {
+rwGroup.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+rwGroup.clear(); lightGroups.length = 0; papis.length = 0;
 for (const r of runways) {
   const g = new THREE.Group();
   const slope = Math.atan2(r.eB - r.eA, r.L);
   const geo = new THREE.PlaneGeometry(r.W, r.L); geo.rotateX(-Math.PI / 2);
-  const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: runwayTexture(r) }));
+  const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: rwTex(r) }));
   mesh.receiveShadow = true; g.add(mesh);
   const mid = r.A.clone().add(r.B).multiplyScalar(0.5);
   g.position.set(mid.x, (r.eA + r.eB) / 2 + 0.35, mid.z);
   g.rotation.set(slope, Math.atan2(-r.d.x, -r.d.z), 0, 'YXZ');
-  scene.add(g);
+  rwGroup.add(g);
   // kenar ışıkları
   const pts = [], cols = [];
   const add = (s, l, c) => { const p = r.A.clone().addScaledVector(r.d, s).addScaledVector(r.left, l); pts.push(p.x, rwElev(r, s) + 0.8, p.z); cols.push(c.r, c.g, c.b); };
@@ -512,7 +761,7 @@ for (const r of runways) {
   const pg = new THREE.BufferGeometry();
   pg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); pg.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
   const lights = new THREE.Points(pg, new THREE.PointsMaterial({ size: 3, sizeAttenuation: false, vertexColors: true, fog: false, transparent: true, depthWrite: false }));
-  scene.add(lights); lightGroups.push(lights);
+  rwGroup.add(lights); lightGroups.push(lights);
   // PAPI: her pist başında, iniş yönüne göre solda
   for (const end of ['A', 'B']) {
     const dir = end === 'A' ? r.d : r.d.clone().negate(), left = V3(dir.z, 0, -dir.x);
@@ -521,11 +770,13 @@ for (const r of runways) {
     for (let k = 0; k < 4; k++) {
       const sp = new THREE.Sprite(spriteMat(0xffffff)); sp.scale.setScalar(0.014);
       sp.position.copy(base).addScaledVector(left, 9 * (3 - k) - 13.5); sp.position.y = elev + 1.2; // k=0 dış, k=3 piste en yakın
-      scene.add(sp); units.push(sp);
+      rwGroup.add(sp); units.push(sp);
     }
     papis.push({ base: V3(base.x, elev + 1.2, base.z), units, thr: [2.5, 2.83, 3.17, 3.5] });
   }
 }
+}
+buildRunwayScene();
 function updatePapis(eye) {
   for (const p of papis) {
     const dx = eye.x - p.base.x, dz = eye.z - p.base.z, dist = Math.hypot(dx, dz);
@@ -692,7 +943,7 @@ function canvasTex(w, h) { const c = document.createElement('canvas'); c.width =
     for (let k = 0; k < 5; k++) for (const [bx, by] of [[x - w / 2 - 0.012, y - h / 2 + 0.02 + k * (h - 0.04) / 4], [x + w / 2 + 0.012, y - h / 2 + 0.02 + k * (h - 0.04) / 4]]) {
       const b = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.012, 0.01), lgrey); b.position.set(bx, by, 0.05); panel.add(b);
     }
-    return { c, t };
+    return { c, t, s };
   };
   CK.mfdL = mkScreen(0.17, 0.17, -0.25, -0.02, 384, 384);
   CK.mfdR = mkScreen(0.17, 0.17, 0.25, -0.02, 384, 384);
@@ -728,6 +979,68 @@ function canvasTex(w, h) { const c = document.createElement('canvas'); c.width =
   // burun
   const nose = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.62, 4.2, 20, 1, true), mat(0x1d2126, 0.5, 0.45));
   nose.rotation.x = -Math.PI / 2; nose.position.set(0, -0.62, -2.9); g.add(nose);
+  // ---- kollar, anahtarlar, etiketler ----
+  CK.click = [];
+  const label = (txt, w, h, x, y, z, parent, rx = 0) => {
+    const [c, t] = canvasTex(256, Math.max(16, Math.round(256 * h / w)));
+    const x2 = c.getContext('2d'); x2.fillStyle = '#1b1e22'; x2.fillRect(0, 0, c.width, c.height);
+    x2.fillStyle = '#ecece4'; x2.font = `bold ${Math.round(c.height * 0.62)}px sans-serif`; x2.textAlign = 'center'; x2.textBaseline = 'middle';
+    x2.fillText(txt, c.width / 2, c.height / 2 + 1); t.needsUpdate = true;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }));
+    m.position.set(x, y, z); m.rotation.x = rx; parent.add(m); return m;
+  };
+  const chrome = mat(0xc8ccd0, 0.35, 0.7);
+  const lever = (parent, x, y, z, len, knob, act) => {
+    const pv = new THREE.Group(); pv.position.set(x, y, z); parent.add(pv);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.011, 0.011, len), chrome); arm.position.z = len / 2; pv.add(arm);
+    knob.position.z = len; pv.add(knob);
+    arm.userData.act = knob.userData.act = act; CK.click.push(arm, knob);
+    return pv;
+  };
+  // İniş takımı kolu: ön panelin solunda, tekerlek başlıklı
+  CK.gearKnob = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.014, 18), new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.5, emissive: 0x000000 }));
+  CK.gearKnob.rotation.z = Math.PI / 2;
+  CK.gearLever = lever(panel, -0.39, 0.02, 0.04, 0.075, CK.gearKnob, 'gear');
+  const gearPlate = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.2, 0.01), grey); gearPlate.position.set(-0.39, 0.03, 0.033); panel.add(gearPlate);
+  label('İNİŞ TAKIMI', 0.075, 0.014, -0.39, 0.15, 0.04, panel);
+  CK.gearLights = [];
+  for (const [lx, ly] of [[-0.39, 0.125], [-0.405, 0.105], [-0.375, 0.105]]) {
+    const l = new THREE.Mesh(new THREE.CircleGeometry(0.006, 12), new THREE.MeshBasicMaterial({ color: 0x1a1a1a, toneMapped: false }));
+    l.position.set(lx, ly, 0.039); panel.add(l); CK.gearLights.push(l);
+  }
+  // Kanca kolu: ön panelin sağında
+  const hookKnob = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.018, 0.022), mat(0xe8c020, 0.5));
+  CK.hookLever = lever(panel, 0.39, 0.02, 0.04, 0.065, hookKnob, 'hook');
+  const hookPlate = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.2, 0.01), grey); hookPlate.position.set(0.39, 0.03, 0.033); panel.add(hookPlate);
+  label('KANCA', 0.06, 0.014, 0.39, 0.15, 0.04, panel);
+  CK.hookLight = new THREE.Mesh(new THREE.CircleGeometry(0.006, 12), new THREE.MeshBasicMaterial({ color: 0x1a1a1a, toneMapped: false }));
+  CK.hookLight.position.set(0.39, 0.115, 0.039); panel.add(CK.hookLight);
+  // Flap kolu: sol konsol, gaz kolunun önünde
+  const flapKnob = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.012, 0.03), mat(0xeeeeee, 0.5));
+  CK.flapLever = new THREE.Group(); CK.flapLever.position.set(-0.37, -0.37, -0.22); g.add(CK.flapLever);
+  { const arm = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.07, 0.01), chrome); arm.position.y = 0.035; CK.flapLever.add(arm); flapKnob.position.y = 0.07; CK.flapLever.add(flapKnob);
+    arm.userData.act = flapKnob.userData.act = 'flap'; CK.click.push(arm, flapKnob); }
+  label('FLAP  0 · 1 · 2', 0.12, 0.018, -0.34, -0.37, -0.3, g, -Math.PI / 2);
+  // Hava freni anahtarı: gaz kolunun üstünde
+  CK.sbSw = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.012, 0.022), mat(0xd04020, 0.5)); CK.sbSw.position.set(0, 0.095, 0); CK.throttle.add(CK.sbSw);
+  CK.sbSw.userData.act = 'sb'; CK.click.push(CK.sbSw);
+  const thrArm = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.05, 0.03), black); thrArm.position.y = 0.0; CK.throttle.add(thrArm);
+  label('GAZ', 0.05, 0.014, -0.39, -0.372, 0.05, g, -Math.PI / 2);
+  label('H.FRENİ', 0.06, 0.012, -0.29, -0.372, 0.0, g, -Math.PI / 2);
+  // Fırlatma koltuğu kolu (sarı-siyah)
+  const [ec, et] = canvasTex(64, 8); { const x2 = ec.getContext('2d'); for (let i = 0; i < 8; i++) { x2.fillStyle = i % 2 ? '#111' : '#f2c40c'; x2.fillRect(i * 8, 0, 8, 8); } et.needsUpdate = true; }
+  const eject = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.009, 8, 20, Math.PI), new THREE.MeshStandardMaterial({ map: et, roughness: 0.6 }));
+  eject.position.set(0, -0.3, 0.27); eject.rotation.set(-0.3, 0, 0); g.add(eject);
+  // Pedallar
+  CK.pedals = [];
+  for (const sx of [-1, 1]) { const pd = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.13, 0.02), lgrey); pd.position.set(sx * 0.13, -0.58, -0.62); pd.rotation.x = -0.4; pd.userData.z0 = -0.62; g.add(pd); CK.pedals.push(pd); }
+  // ekstra panel anahtarları (görsel)
+  for (let k = 0; k < 6; k++) {
+    const sw = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.02, 6), chrome); sw.rotation.x = Math.PI / 2 - 0.4;
+    sw.position.set(-0.1 + k * 0.04, -0.14, 0.045); panel.add(sw);
+  }
+  CK.mfdL.s.userData.act = 'mapzoom'; CK.click.push(CK.mfdL.s);
+  CK.mfdZoom = 10;
   g.visible = false;
 }
 
@@ -905,8 +1218,20 @@ function step(dt) {
 // Başlangıç noktaları
 // =====================================================================
 const rwById = id => runways.find(r => r.a === id || r.b === id);
+const REGIONS = { antalya: [36.9, 30.8], elazig: [38.6, 39.28], ankara: [40.13, 33.0], istanbul: [41.08, 29.0] };
+const START_REGION = { ela: 'elazig', esb: 'ankara', saw: 'istanbul', ist: 'istanbul' };
+let region = 'antalya';
+function setRegion(name) {
+  if (name === region) return;
+  region = name; setProj(...REGIONS[name]);
+  buildRunwayData(); buildRunwayScene();
+  SHIP.center.copy(ll2w(36.70, 30.74)); shipUpdate(0);
+  for (const c of chunks.values()) disposeChunk(c);
+  chunks.clear(); clearBuildings();
+}
 function headingQuat(h, pitch = 0) { return new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, Math.atan2(-h.x, -h.z), 0, 'YXZ')); }
 function spawn(id) {
+  setRegion(START_REGION[id] || 'antalya');
   Object.assign(S, { w: V3(), thr: 0, eng: 0.1, abl: 0, gear: 1, gearCmd: 1, flap: 1, flapCmd: 1, sb: 0, sbCmd: 0, hook: 0, hookCmd: 0, brake: 0, parkBrake: false,
     onGround: false, surf: null, arrested: false, cat: null, alive: true, stopped: false, landed: false, touchdown: false, time: 0, startId: id });
   S.vel.set(0, 0, 0);
@@ -920,6 +1245,10 @@ function spawn(id) {
   if (id === 'ayt') ground(rwById('36R'), 'B');
   else if (id === 'gzp') ground(rwById('08'), 'A');
   else if (id === 'isp') ground(rwById('05'), 'A');
+  else if (id === 'ela') ground(rwById('07'), 'A');
+  else if (id === 'esb') ground(rwById('03R'), 'A');
+  else if (id === 'saw') ground(rwById('06L'), 'A');
+  else if (id === 'ist') ground(rwById('35L'), 'B');
   else if (id === 'ship') {
     S.cat = { phase: 'hold', s: 0, sd: 0 }; S.onGround = true; S.flap = S.flapCmd = 1;
     shipToWorld(CAT.x, SHIP.deckY + gearOffset(0), CAT.z0, S.pos); S.vel.copy(SHIP.vel);
@@ -965,6 +1294,21 @@ function launch() {
   if (S.thr < 0.84) { toast('Önce tam gaz ver (en az %85)'); return; }
   S.cat.phase = 'shot'; toast('Katapult!');
 }
+const SET_DEF = { sens: 0.6, smooth: 0.5, dist: 14, height: 3.5, fov: 60 };
+const SET = Object.assign({}, SET_DEF, (() => { try { return JSON.parse(localStorage.getItem('du_set') || '{}'); } catch (e) { return {}; } })());
+const SLIDERS = { sens: ['sSens', 'vSens', v => Math.round(v * 100) + '%'], smooth: ['sSmooth', 'vSmooth', v => Math.round(v * 100) + '%'], dist: ['sDist', 'vDist', v => v + ' m'], height: ['sHeight', 'vHeight', v => v + ' m'], fov: ['sFov', 'vFov', v => v + '°'] };
+function syncSettings() {
+  for (const [k, [sid, vid, f]] of Object.entries(SLIDERS)) { $(sid).value = SET[k]; $(vid).textContent = f(SET[k]); }
+  try { localStorage.setItem('du_set', JSON.stringify(SET)); } catch (e) {}
+}
+for (const [k, [sid]] of Object.entries(SLIDERS)) $(sid).addEventListener('input', e => { SET[k] = +e.target.value; syncSettings(); });
+for (const el of ['setPanel']) $(el).addEventListener('pointerdown', e => e.stopPropagation());
+const toggleSettings = show => { $('setPanel').style.display = (show ?? $('setPanel').style.display !== 'block') ? 'block' : 'none'; };
+$('setBtn').addEventListener('click', () => toggleSettings());
+$('menuSetBtn').addEventListener('click', () => toggleSettings(true));
+$('setClose').addEventListener('click', () => toggleSettings(false));
+$('setReset').addEventListener('click', () => { Object.assign(SET, SET_DEF); syncSettings(); });
+syncSettings();
 let camMode = 'chase';
 function toggleCam() { camMode = camMode === 'chase' ? 'cockpit' : 'chase'; $('camBtn').textContent = camMode === 'chase' ? '🎥 Kokpit' : '🎥 Dışarı'; look.yaw = look.pitch = 0; }
 $('camBtn').addEventListener('click', toggleCam);
@@ -998,7 +1342,9 @@ const stickBase = $('stickBase'), stickKnob = $('stickKnob');
 const touchStick = { id: null, x0: 0, y0: 0, dx: 0, dy: 0 };
 const lookPtr = { id: null, x: 0, y: 0 };
 const cv = renderer.domElement;
+const taps = new Map();
 cv.addEventListener('pointerdown', e => {
+  taps.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now() });
   if (e.pointerType !== 'mouse' && e.clientX < innerWidth * 0.5 && touchStick.id === null) {
     Object.assign(touchStick, { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 });
     stickBase.style.left = e.clientX + 'px'; stickBase.style.top = e.clientY + 'px'; stickBase.style.display = 'block'; stickKnob.style.transform = '';
@@ -1015,7 +1361,22 @@ cv.addEventListener('pointermove', e => {
     lookPtr.x = e.clientX; lookPtr.y = e.clientY;
   }
 });
+const raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function cockpitTap(x, y) {
+  if (camMode !== 'cockpit' || !S.alive || !S.running) return;
+  ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  const hit = raycaster.intersectObjects(CK.click, false)[0]; if (!hit) return;
+  const act = hit.object.userData.act;
+  if (act === 'gear') toggleGear();
+  else if (act === 'hook') { S.hookCmd = S.hookCmd ? 0 : 1; updateButtons(); }
+  else if (act === 'flap') { S.flapCmd = (S.flapCmd + 1) % 3; updateButtons(); }
+  else if (act === 'sb') { S.sbCmd = S.sbCmd ? 0 : 1; updateButtons(); }
+  else if (act === 'mapzoom') { CK.mfdZoom = CK.mfdZoom >= 13 ? 9 : CK.mfdZoom + 1; mfdT = 0; }
+}
 const endPtr = e => {
+  const tp = taps.get(e.pointerId); taps.delete(e.pointerId);
+  if (tp && e.type === 'pointerup' && Math.hypot(e.clientX - tp.x, e.clientY - tp.y) < 8 && performance.now() - tp.t < 400) cockpitTap(e.clientX, e.clientY);
   if (e.pointerId === touchStick.id) { touchStick.id = null; touchStick.dx = touchStick.dy = 0; stickBase.style.display = 'none'; }
   if (e.pointerId === lookPtr.id) { lookPtr.id = null; look.active = false; }
 };
@@ -1027,10 +1388,11 @@ function readInput(dt) {
   let r = k('KeyD') + k('ArrowRight') - k('KeyA') - k('ArrowLeft');
   let y = k('KeyE') - k('KeyQ');
   if (touchStick.id !== null) { p += touchStick.dy; r += touchStick.dx; }
-  const lerp = 1 - Math.exp(-dt * 10);
-  input.pitch += (clamp(p, -1, 1) - input.pitch) * lerp;
-  input.roll += (clamp(r, -1, 1) - input.roll) * lerp;
-  input.yaw += (y - input.yaw) * lerp;
+  const curve = x => { x = clamp(x, -1, 1); return Math.sign(x) * Math.pow(Math.abs(x), 1.6) * SET.sens; };
+  const lerp = 1 - Math.exp(-dt * (14 - 11 * SET.smooth));
+  input.pitch += (curve(p) - input.pitch) * lerp;
+  input.roll += (curve(r) - input.roll) * lerp;
+  input.yaw += (clamp(y, -1, 1) * Math.min(1, SET.sens * 1.4) - input.yaw) * lerp;
   if (keys.ShiftLeft || keys.ShiftRight) { S.thr = Math.min(1, S.thr + dt * 0.45); setThrottleUI(); }
   if (keys.ControlLeft || keys.ControlRight) { S.thr = Math.max(0, S.thr - dt * 0.45); setThrottleUI(); }
   S.brake = (keys.Space || touchBrake) ? 1 : 0;
@@ -1101,6 +1463,7 @@ let loading = null;
 function begin(id) {
   if (!audio) startAudio(); else audio.ctx.resume();
   spawn(id);
+  clouds.forEach(c => placeCloud(c, S.pos.x, S.pos.z, false));
   S.running = false;
   loading = { t0: performance.now() };
   showCard('loadCard');
@@ -1114,6 +1477,52 @@ function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.opacity
 // =====================================================================
 // HUD (başüstü gösterge) ve MFD ekranları
 // =====================================================================
+const mapTiles = new Map();
+function mapTile(z, x, y) {
+  const n = 2 ** z; if (y < 0 || y >= n) return null; x = ((x % n) + n) % n;
+  const k = z + '/' + x + '/' + y; let im = mapTiles.get(k);
+  if (!im) {
+    im = new Image(); im.crossOrigin = 'anonymous';
+    im.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
+    mapTiles.set(k, im); if (mapTiles.size > 400) mapTiles.delete(mapTiles.keys().next().value);
+  }
+  return im.complete && im.naturalWidth ? im : null;
+}
+const mapV = V3();
+function drawMap(g, s, zoom, cyf) {
+  mapV.set(0, 0, -1).applyQuaternion(S.quat);
+  const hd = Math.atan2(mapV.x, -mapV.z), ch = Math.cos(hd), sh = Math.sin(hd);
+  const [fx, fy] = w2tile(S.pos.x, S.pos.z, zoom), px = fx * 256, py = fy * 256, sc = s / 300, ox = s / 2, oy = s * cyf;
+  g.fillStyle = '#0a1410'; g.fillRect(0, 0, s, s);
+  g.save(); g.translate(ox, oy); g.scale(sc, sc); g.rotate(-hd);
+  const r = s / sc * 0.8;
+  for (let ty = Math.floor((py - r) / 256); ty <= Math.floor((py + r) / 256); ty++)
+    for (let tx = Math.floor((px - r) / 256); tx <= Math.floor((px + r) / 256); tx++) {
+      const im = mapTile(zoom, tx, ty); if (im) g.drawImage(im, tx * 256 - px, ty * 256 - py, 256.6, 256.6);
+    }
+  const toP = w => { const [a, b] = w2tile(w.x, w.z, zoom); return [a * 256 - px, b * 256 - py]; };
+  g.lineCap = 'round'; g.strokeStyle = '#ffffff'; g.lineWidth = 3.2 / sc;
+  for (const rw of runways) { const a = toP(rw.A), b = toP(rw.B); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+  g.restore();
+  const scr = w => { const [dx, dy] = toP(w); return [ox + (dx * ch + dy * sh) * sc, oy + (-dx * sh + dy * ch) * sc]; };
+  g.font = `bold ${Math.round(15 * sc)}px sans-serif`; g.textAlign = 'center'; g.lineWidth = 3 * sc; g.strokeStyle = 'rgba(0,0,0,0.8)';
+  for (const a of AIRPORTS) { const [x, y] = scr(a.c); if (x < -60 || x > s + 60 || y < -20 || y > s + 20) continue; g.fillStyle = '#9ff'; g.strokeText(a.name, x, y - 12 * sc); g.fillText(a.name, x, y - 12 * sc); }
+  if (shipGroup.visible) {
+    const [x, y] = scr(SHIP.pos);
+    if (x > -20 && x < s + 20 && y > -20 && y < s + 20) { g.fillStyle = '#ffd23c'; g.beginPath(); g.arc(x, y, 6 * sc, 0, 7); g.fill(); g.strokeText('GEMİ', x, y - 10 * sc); g.fillText('GEMİ', x, y - 10 * sc); }
+  }
+  g.fillStyle = '#ffeb3b'; g.strokeStyle = '#000'; g.lineWidth = 2 * sc;
+  g.beginPath(); g.moveTo(ox, oy - 13 * sc); g.lineTo(ox + 9 * sc, oy + 10 * sc); g.lineTo(ox, oy + 5 * sc); g.lineTo(ox - 9 * sc, oy + 10 * sc); g.closePath(); g.stroke(); g.fill();
+  // kuzey oku
+  const nx = ox + (0 * ch + -1 * sh) * s * 0.4, ny = oy + (-0 * sh + -1 * ch) * s * 0.4;
+  g.fillStyle = '#ff5a4a'; g.font = `bold ${Math.round(16 * sc)}px sans-serif`; g.strokeText('K', nx, ny); g.fillText('K', nx, ny);
+  const km = s / sc * (tileM(zoom) * KS / 256) / 1000;
+  g.fillStyle = '#fff'; g.font = `bold ${Math.round(14 * sc)}px sans-serif`; g.strokeText(`${km < 10 ? km.toFixed(1) : Math.round(km)} km`, s / 2, s - 16 * sc); g.fillText(`${km < 10 ? km.toFixed(1) : Math.round(km)} km`, s / 2, s - 16 * sc);
+}
+const mini = $('mini'), mg = mini.getContext('2d'), MZ = [9, 11, 13];
+let mzi = 1, miniT = 0;
+mini.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); mzi = (mzi + 1) % MZ.length; miniT = 0; });
+
 const hudc = $('hudc'), hg = hudc.getContext('2d');
 function sizeHud() { const dpr = Math.min(devicePixelRatio, 2); hudc.width = innerWidth * dpr; hudc.height = innerHeight * dpr; hg.setTransform(dpr, 0, 0, dpr, 0, 0); }
 sizeHud();
@@ -1199,24 +1608,12 @@ function drawHUD() {
 }
 let mfdT = 0;
 function drawMFDs() {
-  // Sol: hareketli harita
+  // Sol: hareketli uydu haritası
   {
-    const { c, t } = CK.mfdL, g = c.getContext('2d'), s = c.width, R = s * 0.45, range = 60000;
-    g.fillStyle = '#020604'; g.fillRect(0, 0, s, s);
-    g.save(); g.translate(s / 2, s * 0.62);
-    const hd = headingDeg() * D2R, ch = Math.cos(hd), sh = Math.sin(hd);
-    const toMap = p => { const dx = p.x - S.pos.x, dz = p.z - S.pos.z; const e = dx, n = -dz; return [(e * ch - n * sh) / range * R * 1.6, -(e * sh + n * ch) / range * R * 1.6]; };
-    g.strokeStyle = 'rgba(80,200,120,0.4)'; g.lineWidth = 1.5;
-    for (const rr of [0.5, 1]) { g.beginPath(); g.arc(0, 0, R * rr * 0.8, 0, 7); g.stroke(); }
-    g.strokeStyle = '#f2f2f2'; g.lineWidth = 3; g.fillStyle = '#9ff'; g.font = 'bold 16px sans-serif'; g.textAlign = 'center';
-    for (const r of runways) { const a = toMap(r.A), b = toMap(r.B); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); }
-    for (const a of AIRPORTS) { const p = toMap(a.c); g.fillText(a.name, p[0], p[1] - 12); }
-    const sp = toMap(SHIP.pos); g.fillStyle = '#ffd23c'; g.beginPath(); g.moveTo(sp[0], sp[1] - 8); g.lineTo(sp[0] + 6, sp[1] + 6); g.lineTo(sp[0] - 6, sp[1] + 6); g.fill(); g.fillText('GEMİ', sp[0], sp[1] - 16);
-    g.fillStyle = '#6cff9a'; g.beginPath(); g.moveTo(0, -12); g.lineTo(9, 10); g.lineTo(0, 5); g.lineTo(-9, 10); g.closePath(); g.fill();
-    g.restore();
+    const { c, t } = CK.mfdL, g = c.getContext('2d'), sz = c.width;
+    drawMap(g, sz, CK.mfdZoom, 0.62);
     g.fillStyle = '#6cff9a'; g.font = 'bold 20px sans-serif'; g.textAlign = 'left'; g.fillText('HARİTA', 12, 26);
-    g.textAlign = 'right'; g.fillText(`${String(Math.round(headingDeg())).padStart(3, '0')}°`, s - 12, 26);
-    g.font = '15px sans-serif'; g.textAlign = 'left'; g.fillText('20 NM', 12, s - 14);
+    g.textAlign = 'right'; g.fillText(`${String(Math.round(headingDeg())).padStart(3, '0')}°`, sz - 12, 26);
     t.needsUpdate = true;
   }
   // Sağ: motor ve sistemler
@@ -1264,7 +1661,7 @@ function drawMFDs() {
 // =====================================================================
 const clock = new THREE.Clock();
 const camTarget = V3(), lookAt = V3(), lookQ = new THREE.Quaternion(), lookE = new THREE.Euler(0, 0, 0, 'YXZ');
-let acc = 0;
+let acc = 0, bT = 0;
 function updateChips() {
   const set = (id, on, txt, cls = 'on') => { const e = $(id); e.className = 'chip' + (on ? ' ' + cls : ''); if (txt) e.textContent = txt; };
   set('cGear', S.gear > 0.98, S.gear > 0.98 ? 'TAKIM AŞAĞI' : S.gear > 0.02 ? 'TAKIM ↕' : 'TAKIM YUKARI', S.gear > 0.98 ? 'on' : 'warn');
@@ -1292,7 +1689,7 @@ function frame() {
     $('loadInfo').textContent = `Arazi ${r.built}/9 · uydu ${r.tex}/9 · ${tilesDone} karo indirildi`;
     if ((r.built === 9 && r.tex >= 9) || (r.built === 9 && waited > 20)) {
       loading = null; hideOverlay(); S.running = true; clock.getDelta();
-      toast(S.cat ? 'Tam gaz ver, sonra FIRLAT (K)' : S.onGround ? 'Park freni açık: gaz verince bırakılır' : 'İyi uçuşlar!');
+      toggleSettings(false); toast(S.cat ? 'Tam gaz ver, sonra FIRLAT (K)' : S.onGround ? 'Park freni açık: gaz verince bırakılır' : 'İyi uçuşlar!');
       updateButtons();
     }
   }
@@ -1314,28 +1711,39 @@ function frame() {
   P.hook.rotation.x = -S.hook * 0.55;
   CK.stick.rotation.set(-input.pitch * 0.3, 0, -input.roll * 0.3);
   CK.throttle.position.z = 0.1 - S.thr * 0.16;
+  if (cockpit) {
+    CK.gearLever.rotation.x = S.gearCmd ? 0.55 : -0.55;
+    CK.gearKnob.material.emissive.set(S.gear > 0.02 && S.gear < 0.98 ? 0xff2010 : 0x000000);
+    const gl = S.gear > 0.98 ? 0x20ff50 : S.gear > 0.02 ? 0xff3020 : 0x1a1a1a;
+    CK.gearLights.forEach(l => l.material.color.set(gl));
+    CK.hookLever.rotation.x = S.hookCmd ? 0.55 : -0.55;
+    CK.hookLight.material.color.set(S.hook > 0.9 ? 0xffc020 : S.hook > 0.05 ? 0xff3020 : 0x1a1a1a);
+    CK.flapLever.rotation.x = (S.flapCmd - 1) * 0.45;
+    CK.sbSw.position.z = S.sbCmd ? 0.018 : -0.012;
+    CK.pedals.forEach((pd, i) => { pd.position.z = pd.userData.z0 + (i ? -1 : 1) * input.yaw * 0.035; pd.rotation.x = -0.4 - (S.brake ? 0.25 : 0); });
+  }
 
   if (!look.active) { look.yaw *= 1 - Math.min(1, dt * 1.5); look.pitch *= 1 - Math.min(1, dt * 1.5); }
   fwd.set(0, 0, -1).applyQuaternion(S.quat);
   if (cockpit) {
     camera.position.copy(plane.localToWorld(tmp.copy(EYE)));
-    lookE.set(look.pitch, look.yaw, 0);
+    lookE.set(look.pitch - 0.1, look.yaw, 0);
     camera.quaternion.copy(S.quat).multiply(lookQ.setFromEuler(lookE));
-    camera.fov = 68; camera.near = 0.03;
+    camera.fov = SET.fov + 8; camera.near = 0.03;
     mfdT -= dt; if (mfdT <= 0) { drawMFDs(); mfdT = 0.1; }
   } else {
-    const dist = 24 + S.V * 0.03;
-    const off = V3(Math.sin(look.yaw) * dist, 6 + Math.sin(-look.pitch) * dist * 0.8, Math.cos(look.yaw) * dist);
+    const dist = SET.dist + S.V * 0.015;
+    const off = V3(Math.sin(look.yaw) * dist, SET.height + Math.sin(-look.pitch) * dist * 0.8, Math.cos(look.yaw) * dist);
     camTarget.copy(off).applyQuaternion(S.quat).add(S.pos);
     if (!S.alive) camTarget.copy(S.pos).add(V3(60, 40, 60));
     camera.position.lerp(camTarget, 1 - Math.exp(-dt * 6));
     const sh = surfaceAt(camera.position.x, camera.position.z).h + 2.5;
     if (camera.position.y < sh) camera.position.y = sh;
-    lookAt.copy(S.pos).addScaledVector(fwd, 10);
+    lookAt.copy(S.pos).addScaledVector(fwd, 10).addScaledVector(up.set(0, 1, 0).applyQuaternion(S.quat), SET.height * 0.35);
     up.set(0, 1, 0).applyQuaternion(S.quat).lerp(V3(0, 1, 0), 0.6);
     camera.up.lerp(up, 1 - Math.exp(-dt * 3)).normalize();
     camera.lookAt(lookAt);
-    camera.fov = 58 + clamp(S.V - 100, 0, 200) * 0.04; camera.near = 0.3;
+    camera.fov = SET.fov + clamp(S.V - 100, 0, 200) * 0.03; camera.near = 0.3;
   }
   camera.updateProjectionMatrix();
 
@@ -1344,6 +1752,9 @@ function frame() {
   sun.position.copy(S.pos).addScaledVector(SUN_DIR, 800); sun.target.position.copy(S.pos);
   shipGroup.position.copy(SHIP.pos); shipGroup.rotation.y = SHIP.psi;
   shipGroup.userData.radar.rotation.y += dt * 2;
+  shipGroup.visible = Math.hypot(SHIP.pos.x - camera.position.x, SHIP.pos.z - camera.position.z) < 80000;
+  bT -= dt; if (bT <= 0) { updateBuildings(); bT = 0.4; }
+  miniT -= dt; if (miniT <= 0) { drawMap(mg, 300, MZ[mzi], 0.5); miniT = 0.15; }
   updatePapis(camera.position); updateMeatball(camera.position);
   for (const c of clouds) if (Math.hypot(c.position.x - S.pos.x, c.position.z - S.pos.z) > 26000) placeCloud(c, S.pos.x, S.pos.z, true);
   for (let i = debris.length - 1; i >= 0; i--) {
@@ -1373,7 +1784,7 @@ loadModel().catch(err => { console.error(err); toast('Uçak modeli yüklenemedi'
 frame();
 
 // test/hata ayıklama erişimi
-window.DU = { S, step, input, spawn, surfaceAt, terrainH, runways, SHIP, AC, chunks, dem, nearReady, begin };
+window.DU = { S, step, input, spawn, surfaceAt, terrainH, get runways() { return runways; }, get AIRPORTS() { return AIRPORTS; }, SHIP, AC, chunks, dem, nearReady, begin, bTiles, ll2w, updateBuildings, SET, cockpitTap, get region() { return region; }, CK };
 </script>
 </body>
 </html>
