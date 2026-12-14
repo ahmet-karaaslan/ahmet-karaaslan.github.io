@@ -36,10 +36,10 @@
   .psel button small { display: block; font-weight: 500; font-size: 10.5px; opacity: .75; }
   .psel button.sel { border-color: #ff6a3d; background: #fff1ec; }
   .pslbl { font-size: 12px; font-weight: 700; color: #16324f; text-align: left; margin-top: 10px; }
-  #throttle { position: fixed; right: calc(env(safe-area-inset-right) + 16px); bottom: calc(env(safe-area-inset-bottom) + 30px); width: 62px; height: 220px; border-radius: 16px; background: rgba(10,20,30,.45); z-index: 5; touch-action: none; overflow: hidden; }
-  #abZone { position: absolute; left: 0; right: 0; top: 0; height: 13%; background: rgba(255,90,30,.25); border-bottom: 2px dashed rgba(255,180,120,.8); }
-  #throttleFill { position: absolute; left: 6px; right: 6px; bottom: 6px; border-radius: 10px; background: linear-gradient(#ffb347, #ff6a3d); }
-  #throttleLbl { position: fixed; right: calc(env(safe-area-inset-right) + 16px); width: 62px; bottom: calc(env(safe-area-inset-bottom) + 254px); text-align: center; color: #fff; font-size: 11px; font-weight: 700; text-shadow: 0 1px 3px #000; z-index: 5; pointer-events: none; }
+  #throttle { position: fixed; right: calc(env(safe-area-inset-right) + 12px); bottom: calc(env(safe-area-inset-bottom) + 30px); width: 70px; height: 220px; z-index: 5; touch-action: none; filter: drop-shadow(0 4px 10px rgba(0,0,0,.45)); cursor: ns-resize; }
+  #throttle svg { display: block; width: 100%; height: 100%; }
+  #throttle svg text { font: 700 6.5px ui-monospace, Menlo, monospace; fill: #d9dde2; }
+  #throttleLbl { white-space: nowrap; position: fixed; right: calc(env(safe-area-inset-right) + 12px); width: 70px; bottom: calc(env(safe-area-inset-bottom) + 254px); text-align: center; color: #fff; font-size: 11px; font-weight: 700; text-shadow: 0 1px 3px #000; z-index: 5; pointer-events: none; }
   #stickBase { position: fixed; width: 130px; height: 130px; border-radius: 50%; border: 2px solid rgba(255,255,255,.5); background: rgba(10,20,30,.25); display: none; z-index: 4; pointer-events: none; transform: translate(-50%,-50%); }
   #stickKnob { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: rgba(255,255,255,.8); }
   #toast { position: fixed; top: 34%; left: 50%; transform: translateX(-50%); background: rgba(10,20,30,.75); color: #fff; padding: 10px 18px; border-radius: 12px; font-weight: 700; font-size: 16px; z-index: 7; opacity: 0; transition: opacity .3s; pointer-events: none; text-align: center; }
@@ -105,8 +105,8 @@
   <div class="plate" id="ctlSb"></div><div class="plate" id="ctlHook"></div>
   <div class="plate" id="ctlBrk"></div><div class="plate" id="ctlCat"></div>
 </div>
-<div id="throttleLbl">GAZ <span id="thrPct">0</span>%</div>
-<div id="throttle"><div id="abZone"></div><div id="throttleFill"></div></div>
+<div id="throttleLbl">GAZ <span id="thrPct">0%</span></div>
+<div id="throttle"></div>
 <div id="stickBase"><div id="stickKnob"></div></div>
 <div id="toast"></div>
 <div id="setPanel">
@@ -1232,6 +1232,15 @@ function applyPlane(id) {
   P.hook.position.z = d.hook;
   P.flames.forEach((f, i) => { const fd = d.flames[i]; f.userData.on = !!fd; if (fd) { f.position.set(fd[0], fd[1], fd[2]); f.userData.s = fd[3] / 0.55; } });
   AC.thetaMax = computeThetaMax(P.body);
+  if (!CK.throttle2) {
+    CK.throttle2 = new THREE.Group(); CK.group.add(CK.throttle2);
+    const gr = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.08, 0.065), new THREE.MeshStandardMaterial({ color: 0x16181b, roughness: 0.7 })); gr.position.y = 0.05; CK.throttle2.add(gr);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.05, 0.025), gr.material); CK.throttle2.add(arm);
+  }
+  const twin = planeId === 'kartal';
+  CK.throttle2.visible = twin; CK.throttle.position.x = twin ? -0.305 : -0.33; CK.throttle2.position.set(-0.36, -0.36, 0.05);
+  CK.throttle.children.forEach(o => { if (o.geometry && o.geometry.parameters && o.geometry.parameters.width === 0.05) o.scale.x = twin ? 0.8 : 1; });
+  thrSig = ''; setThrottleUI();
   try { localStorage.setItem('du_plane', planeId); } catch (e) {}
   renderPlaneSel();
 }
@@ -1277,7 +1286,7 @@ function step(dt) {
   S.hook += clamp(S.hookCmd - S.hook, -dt, dt);
   if (S.parkBrake && S.thr > 0.3) S.parkBrake = false;
   // motor
-  const milC = Math.min(S.thr / 0.85, 1), abC = AC.ab > AC.mil && S.thr > 0.87 ? (S.thr - 0.87) / 0.13 : 0;
+  const milC = AC.ab > AC.mil ? Math.min(S.thr / 0.85, 1) : S.thr, abC = AC.ab > AC.mil && S.thr > 0.87 ? (S.thr - 0.87) / 0.13 : 0;
   S.eng += (milC - S.eng) * (1 - Math.exp(-dt / (milC > S.eng ? 1.6 : 1.0)));
   S.abl += (abC - S.abl) * (1 - Math.exp(-dt * 2.5));
   const alt = S.pos.y, rho = 1.225 * Math.exp(-alt / 8500), sig = rho / 1.225;
@@ -1570,10 +1579,41 @@ function renderControls(force) {
 }
 function updateButtons() { renderControls(true); }
 
-const thrEl = $('throttle'), thrFill = $('throttleFill');
-function setThrottleUI() { thrFill.style.height = `calc(${S.thr * 100}% - 12px)`; $('thrPct').textContent = Math.round(S.thr * 100); }
+const thrEl = $('throttle');
+let thrSig = '';
+function thrGrip(kind, x, y) {
+  if (kind === 'atmaca') // eğitim jeti: T kollu yuvarlak topuz
+    return `<rect x="${x - 2.5}" y="${y}" width="5" height="18" fill="#bfc4c9"/>
+      <ellipse cx="${x}" cy="${y}" rx="15" ry="7.5" fill="url(#gAtm)" stroke="#2a2e32"/><ellipse cx="${x - 4}" cy="${y - 2.5}" rx="6" ry="2" fill="#fff" opacity=".45"/>
+      <rect x="${x - 11}" y="${y + 6}" width="22" height="3" rx="1.5" fill="#8c9298"/>`;
+  const one = (cx, w) => `<rect x="${cx - 2.5}" y="${y + 8}" width="5" height="16" fill="#9aa1a8"/>
+      <path d="M${cx - w / 2} ${y + 10} q0 -16 ${w * 0.18} -19 h${w * 0.64} q${w * 0.18} 3 ${w * 0.18} 19 z" fill="url(#gGrip)" stroke="#000"/>
+      <rect x="${cx - w * 0.3}" y="${y - 6}" width="${w * 0.22}" height="4" rx="1" fill="#c33"/>
+      <circle cx="${cx + w * 0.16}" cy="${y - 3}" r="2" fill="#666"/><rect x="${cx - w * 0.35}" y="${y + 2}" width="${w * 0.7}" height="2" fill="#2b2f33"/>`;
+  return kind === 'kartal' ? one(x - 10, 18) + one(x + 10, 18) + `<rect x="${x - 10}" y="${y + 14}" width="20" height="3" fill="#777"/>` : one(x, 30);
+}
+function setThrottleUI() {
+  const H = thrEl.clientHeight || 220, ab = AC.ab > AC.mil, kind = planeId;
+  $('thrPct').textContent = Math.round(S.thr * 100) + '%' + (ab && S.thr > 0.87 ? ' · AB' : '');
+  const sig = [H, kind, S.thr.toFixed(3)].join(); if (sig === thrSig) return; thrSig = sig;
+  const top = 26, bot = H - 22, Y = t => bot - t * (bot - top), y = Y(S.thr), cx = 40;
+  const ticks = (ab ? [[0, 'RÖL'], [0.85, 'MAKS'], [1, 'AB']] : [[0, 'RÖL'], [0.5, '%50'], [1, 'MAKS']]);
+  thrEl.innerHTML = `<svg viewBox="0 0 70 ${H}">
+    <defs><linearGradient id="gPl" x1="0" x2="1"><stop offset="0" stop-color="#3d4349"/><stop offset=".5" stop-color="#2d3237"/><stop offset="1" stop-color="#22262a"/></linearGradient>
+    <linearGradient id="gGrip" x1="0" x2="1"><stop offset="0" stop-color="#3a3d40"/><stop offset=".4" stop-color="#1c1e20"/><stop offset="1" stop-color="#0c0d0e"/></linearGradient>
+    <radialGradient id="gAtm" cx=".35" cy=".35"><stop offset="0" stop-color="#f5f5f2"/><stop offset="1" stop-color="#9da3a8"/></radialGradient></defs>
+    <rect x="1" y="1" width="68" height="${H - 2}" rx="9" fill="url(#gPl)" stroke="#5d646c"/>
+    ${[[6, 6], [64, 6], [6, H - 6], [64, H - 6]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="2" fill="#9ea4aa"/><line x1="${a - 1.3}" y1="${b}" x2="${a + 1.3}" y2="${b}" stroke="#333" stroke-width=".7"/>`).join('')}
+    ${ab ? `<rect x="${kind === 'kartal' ? 22 : 33}" y="${top - 4}" width="${kind === 'kartal' ? 36 : 14}" height="${Y(0.87) - top + 4}" rx="3" fill="#ff6a2a" opacity=".28"/>
+      <line x1="18" y1="${Y(0.87)}" x2="66" y2="${Y(0.87)}" stroke="#ffb070" stroke-width="1.6" stroke-dasharray="3 2"/>` : ''}
+    ${(kind === 'kartal' ? [30, 50] : [40]).map(x => `<rect x="${x - 3.5}" y="${top - 4}" width="7" height="${bot - top + 8}" rx="3.5" fill="#0b0d0f" stroke="#4d545b"/>`).join('')}
+    ${Array.from({ length: 11 }, (_, k) => `<line x1="14" y1="${Y(k / 10)}" x2="${k % 5 ? 18 : 21}" y2="${Y(k / 10)}" stroke="#9aa1a8"/>`).join('')}
+    ${ticks.map(([t, l]) => `<text x="3" y="${Y(t) + 2.5}" style="font-size:6px">${l}</text>`).join('')}
+    ${thrGrip(kind, cx, y)}
+  </svg>`;
+}
 let thrPointer = null;
-function thrFromEvent(e) { const r = thrEl.getBoundingClientRect(); S.thr = clamp(1 - (e.clientY - r.top) / r.height, 0, 1); setThrottleUI(); }
+function thrFromEvent(e) { const r = thrEl.getBoundingClientRect(), top = 26 / r.height * r.height, bot = r.height - 22; S.thr = clamp((bot - (e.clientY - r.top)) / (bot - top), 0, 1); setThrottleUI(); }
 thrEl.addEventListener('pointerdown', e => { thrPointer = e.pointerId; thrEl.setPointerCapture(e.pointerId); thrFromEvent(e); e.stopPropagation(); });
 thrEl.addEventListener('pointermove', e => { if (e.pointerId === thrPointer) thrFromEvent(e); });
 thrEl.addEventListener('pointerup', e => { if (e.pointerId === thrPointer) thrPointer = null; });
@@ -1954,7 +1994,7 @@ function frame() {
   }
   P.hook.rotation.x = -S.hook * 0.55;
   CK.stick.rotation.set(-input.pitch * 0.3, 0, -input.roll * 0.3);
-  CK.throttle.position.z = 0.1 - S.thr * 0.16;
+  CK.throttle.position.z = 0.1 - S.thr * 0.16; if (CK.throttle2) CK.throttle2.position.z = CK.throttle.position.z;
   if (cockpit) {
     CK.gearLever.rotation.x = S.gearCmd ? 0.55 : -0.55;
     CK.gearKnob.material.emissive.set(S.gear > 0.02 && S.gear < 0.98 ? 0xff2010 : 0x000000);
@@ -2019,7 +2059,7 @@ function frame() {
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
-addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); sizeHud(); });
+addEventListener('resize', () => { thrSig = ''; setThrottleUI(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); sizeHud(); });
 
 // açılış: menü arkasında Antalya üzerinde dolaşan görünüm
 spawn('appr'); S.running = false; S.alive = true;
