@@ -1,0 +1,49 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Uçuş Simülatörü Türkiye Destek</title><link rel="stylesheet" href="/style.css"></head><body>
+<div class="band"><div class="wrap">
+  <div>
+    <div class="eyebrow">iOS oyunu · iOS game</div>
+    <h1>Uçuş Simülatörü Türkiye Destek</h1>
+    <p class="meta">Soru, hata bildirimi ve önerileriniz için / For questions, bug reports and ideas</p>
+  </div>
+  <div class="contact">
+    <span class="label">E-posta / Email</span>
+    <span class="mail" id="mail">ahmet.karaaslan2306@gmail.com</span>
+    <button type="button" id="copy">Kopyala / Copy</button>
+  </div>
+  <p class="meta">Genellikle birkaç gün içinde yanıt verilir. Hata bildiriyorsanız iPhone modelinizi, iOS sürümünüzü, hava aracını ve başlangıç yerini yazmanız çözümü hızlandırır.</p>
+  <nav><a href="#tr">Türkçe</a><a href="#en">English</a><a href="/dag-ucusu/gizlilik/">Gizlilik Politikası / Privacy Policy</a><a href="/dag-ucusu/">Tarayıcıda oyna / Play in browser</a></nav>
+</div></div>
+<div class="wrap">
+<section id="tr">
+  <h2>Sık sorulan sorular</h2>
+  <h3>Uçağı nasıl yönlendiririm?</h3>
+  <p>Ekranın herhangi bir yerinde parmağınızı sürükleyin: sağa-sola sürükleyince uçak yatar, aşağı çekince burun kalkar. Sağdaki kol gaz (helikopterde kolektif), alttaki paneller iniş takımı, flap, hava freni, kanca ve teker frenidir.</p>
+  <h3>Harita veya arazi görünmüyor.</h3>
+  <p>Uydu görüntüsü ve arazi internetten indirilir. İnternet bağlantınızı kontrol edin; ilk açılışta yükleme birkaç saniye sürebilir.</p>
+  <h3>Düşman uçaklarını nasıl vururum?</h3>
+  <p>Ayaz, Kartal veya Atmaca ile menüde “Düşman uçakları” seçeneğini açın. Havadayken kırmızı ATEŞ düğmesine basılı tutun; nişangâh düşmanın üstüne gelince çerçeve sarıya döner.</p>
+  <h3>Ses veya titreşim yok.</h3>
+  <p>⚙️ Ayarlar'da Ses ve Titreşim'in açık olduğunu, ses seviyesini ve telefonunuzun sessiz modda olmadığını kontrol edin.</p>
+  <h3>Planörle nasıl yükselirim?</h3>
+  <p>Haritadaki turuncu halkalar yükselen hava akımlarıdır (termik). İçlerinde daire çizerek yükselebilirsiniz.</p>
+</section>
+<section id="en">
+  <h2>Frequently asked questions</h2>
+  <h3>How do I steer?</h3>
+  <p>Drag your finger anywhere on the screen: left/right to bank, pull down to raise the nose. The lever on the right is the throttle (collective on the helicopter); the panels at the bottom are gear, flaps, speed brake, hook and wheel brake.</p>
+  <h3>The map or terrain doesn't show.</h3>
+  <p>Satellite imagery and terrain are downloaded from the internet. Check your connection; the first load can take a few seconds.</p>
+  <h3>How do I shoot enemy aircraft?</h3>
+  <p>Fly Ayaz, Kartal or Atmaca with “Enemy aircraft” enabled in the menu. Hold the red FIRE button while airborne; the frame turns yellow when the gunsight is on target.</p>
+  <h3>There is no sound or vibration.</h3>
+  <p>Check that Sound and Vibration are on in ⚙️ Settings, the volume level, and that your phone isn't in silent mode.</p>
+</section>
+</div>
+<script>
+document.getElementById('copy').addEventListener('click', function () {
+  var btn = this, text = document.getElementById('mail').textContent;
+  function selectIt() { var r = document.createRange(); r.selectNodeContents(document.getElementById('mail')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  try { navigator.clipboard.writeText(text).then(function () { btn.textContent = 'Kopyalandı / Copied'; }, selectIt); } catch (e) { selectIt(); }
+});
+</script>
+</body></html>
