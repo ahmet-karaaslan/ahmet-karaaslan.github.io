@@ -73,6 +73,51 @@
   #setPanel input[type=range] { width: 100%; accent-color: #ff6a3d; }
   #setPanel .reset { margin-top: 10px; border: 0; background: rgba(255,255,255,.15); color: #fff; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-weight: 600; }
   .credit { margin-top: 12px; font-size: 12.5px; color: #5d6d7e; font-weight: 600; }
+  /* --- alt kumanda paneli --- */
+  #btns { top: auto !important; left: 50% !important; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 14px); display: flex !important; flex-wrap: nowrap; gap: 6px; }
+  #ctlCat { width: 178px; }
+  #attrib { font-size: 8px; bottom: calc(env(safe-area-inset-bottom) + 1px); }
+  @media (max-width: 760px) { #btns { left: 8px !important; right: 90px; transform: none; flex-wrap: wrap; justify-content: center; } }
+  /* --- koyu tema kartlar --- */
+  #overlay { align-items: flex-start !important; padding: 10px; background: radial-gradient(ellipse at top, rgba(20,40,64,.55), rgba(4,10,18,.8)) !important; }
+  .card { margin: auto !important; background: linear-gradient(160deg, rgba(20,34,50,.97), rgba(9,16,25,.98)) !important; color: #e8eef5; border: 1px solid rgba(255,255,255,.1); }
+  .card h1 { color: #fff !important; } .card p { color: #b9c6d3 !important; }
+  details.keys { background: rgba(255,255,255,.06) !important; color: #d0d9e2 !important; }
+  .credit { color: #9fb0c2 !important; } .bar { background: rgba(255,255,255,.12) !important; } #crashTitle { color: #ff6b5b !important; }
+  .card.menu { max-width: 980px; text-align: left; padding: 18px 18px 14px; }
+  .mhead { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .mhead h1 { margin: 0; font-size: 30px; letter-spacing: .01em; } .mhead .sub { font-size: 12.5px; opacity: .7; }
+  .sec-t { font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #ff9a6a; margin: 0 0 7px; }
+  .mgrid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 16px; }
+  @media (max-width: 760px) { .mgrid { grid-template-columns: 1fr; } }
+  .pcards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .pc { background: rgba(255,255,255,.05); border: 1.5px solid rgba(255,255,255,.12); border-radius: 12px; padding: 6px 6px 8px; color: #e8eef5; cursor: pointer; text-align: center; font: inherit; transition: transform .1s; }
+  .pc:hover { transform: translateY(-1px); background: rgba(255,255,255,.08); }
+  .pc svg { width: 100%; height: 56px; display: block; filter: drop-shadow(0 3px 4px rgba(0,0,0,.55)); }
+  .pc b { display: block; font-size: 13px; margin-top: 2px; } .pc small { display: block; font-size: 10px; opacity: .65; min-height: 2.4em; line-height: 1.2; }
+  .pc .st { display: flex; align-items: center; gap: 4px; font-size: 9px; margin-top: 3px; }
+  .pc .st i { font-style: normal; width: 46px; text-align: left; opacity: .7; } .pc .st em { flex: 1; height: 4px; background: rgba(255,255,255,.12); border-radius: 2px; overflow: hidden; }
+  .pc .st u { display: block; height: 100%; background: linear-gradient(90deg, #ffb07a, #ff6a3d); }
+  .pc.sel { border-color: #ff6a3d; background: rgba(255,106,61,.15); box-shadow: 0 0 0 3px rgba(255,106,61,.18); }
+  .tmap { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,.15); background: #0c2238; }
+  .tmap canvas { display: block; width: 100%; height: auto; }
+  .pin { position: absolute; transform: translate(-50%, -50%); border: 0; background: none; padding: 0; cursor: pointer; color: #fff; font: 700 10.5px -apple-system, BlinkMacSystemFont, sans-serif; }
+  .pin .dot { width: 20px; height: 20px; border-radius: 50%; background: #ff6a3d; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 10px; box-shadow: 0 2px 6px rgba(0,0,0,.6); transition: transform .15s; }
+  @media (max-width: 520px) { .pin .lb { font-size: 8.5px; } .pin .dot { width: 16px; height: 16px; font-size: 8px; } }
+  .pin.ship .dot { background: #2f7fd1; } .pin.mtn .dot { background: #7a4fb0; }
+  .pin .lb { position: absolute; top: 50%; transform: translateY(-50%); white-space: nowrap; text-shadow: 0 1px 3px #000, 0 0 3px #000; }
+  .pin .lb.t { top: -12px; left: 50%; transform: translateX(-50%); } .pin .lb.r { left: 24px; } .pin .lb.l { right: 24px; } .pin .lb.b { top: 26px; left: 50%; transform: translateX(-50%); }
+  .pin.sel .dot { transform: scale(1.3); box-shadow: 0 0 0 4px rgba(255,255,255,.35), 0 0 16px #ff6a3d; } .pin.sel .lb { color: #ffd2bd; }
+  .locinfo { margin: 9px 2px 7px; } .locinfo b { font-size: 16px; color: #fff; } .locinfo span { display: block; font-size: 12px; opacity: .7; }
+  .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 7px; }
+  .modes button { text-align: left; border: 1.5px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); color: #e8eef5; border-radius: 11px; padding: 8px 10px; cursor: pointer; font: inherit; font-weight: 700; font-size: 13px; }
+  .modes button small { display: block; font-weight: 500; font-size: 10.5px; opacity: .65; }
+  .modes button.sel { border-color: #ff6a3d; background: rgba(255,106,61,.15); } .modes button:disabled { opacity: .35; cursor: not-allowed; }
+  .go { display: block; width: 100%; margin-top: 14px; border: 0; border-radius: 14px; padding: 14px; font-size: 18px; font-weight: 800; letter-spacing: .05em; color: #fff; background: linear-gradient(90deg, #ff8a3d, #ff5a3d); box-shadow: 0 8px 24px rgba(255,90,60,.35); cursor: pointer; }
+  .go:disabled { filter: grayscale(1); opacity: .45; cursor: not-allowed; }
+  .mfoot { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; flex-wrap: wrap; }
+  .mfoot > button { border: 0; background: rgba(255,255,255,.1); color: #fff; border-radius: 10px; padding: 8px 12px; font-weight: 700; cursor: pointer; font: inherit; font-weight: 700; }
+  .mfoot details { flex: 1; margin-top: 0 !important; min-width: 220px; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -122,35 +167,34 @@
 <div id="attrib">Uydu: Esri, Maxar, Earthstar Geographics · Yükseklik: Mapzen / AWS Terrain Tiles · Pistler: OurAirports · Binalar: © OpenStreetMap katkıcıları, OpenFreeMap</div>
 
 <div id="overlay">
-  <div class="card" id="menuCard">
-    <h1>✈️ Dağ Uçuşu</h1>
-    <p>Gerçek uydu görüntüsü, gerçek dağlar ve 3D binalar. Nereden başlamak istersin?</p>
-    <div class="pslbl">Uçak</div>
-    <div class="psel" id="planeSel"></div>
-    <div class="pslbl">Başlangıç</div>
-    <div class="starts">
-      <button data-start="ayt">Antalya Havalimanı<small>Pist 36R · kalkış</small></button>
-      <button data-start="gzp">Gazipaşa-Alanya<small>Pist 08 · dağların dibinde</small></button>
-      <button data-start="isp">Isparta<small>Pist 05 · 862 m rakım</small></button>
-      <button data-start="ship" class="ship">Uçak Gemisi<small>Katapult kalkışı</small></button>
-      <button data-start="appr" class="air">Antalya'ya iniş<small>Pist 36R · son yaklaşma</small></button>
-      <button data-start="mtn" class="air">Toroslar üzerinde<small>Havada · 2000 m</small></button>
-      <button data-start="ist">İstanbul Havalimanı<small>Pist 35L · 3D şehir</small></button>
-      <button data-start="saw">Sabiha Gökçen<small>Pist 06L · Anadolu yakası</small></button>
-      <button data-start="esb">Ankara Esenboğa<small>Pist 03R · 952 m rakım</small></button>
-      <button data-start="ela">Elazığ<small>Pist 07 · Doğu Anadolu</small></button>
+  <div class="card menu" id="menuCard">
+    <div class="mhead">
+      <div><h1>✈️ Dağ Uçuşu</h1><div class="sub">Gerçek uydu görüntüsü · gerçek dağlar · 3D şehirler</div></div>
+      <div class="credit">Tasarım: Ahmet Karaaslan</div>
     </div>
-    <details class="keys">
-      <summary>Kontroller</summary>
-      <b>Uçuş:</b> W/S (↑/↓) burun · A/D (←/→) yatış · Q/E dümen ve yerde burun tekerleği<br>
-      <b>Motor:</b> Shift / Ctrl gaz · %87 üstü art yakıcı<br>
-      <b>Sistemler:</b> G iniş takımı · F flap indir · V flap topla · B hava freni · H iniş kancası · Boşluk (basılı) teker freni · K katapult<br>
-      <b>Uçak:</b> menüden Ayaz, Kartal veya Atmaca seç<br><b>Diğer:</b> C kamera · M menü · fareyle sürükle: etrafa bak · sağ üstteki haritaya dokun: yakınlaştır<br><b>Kokpit:</b> takım, kanca, flap kolları ve hava freni anahtarına tıklayarak da kumanda edebilirsin<br>
-      <b>Dokunmatik:</b> sol tarafta parmakla yönlendir, sağdaki çubuk gaz, soldaki düğmeler sistemler<br>
-      <b>İniş:</b> takım aşağı, flap 2, ~140–150 kt, 3° süzülüş (PAPI: 2 beyaz 2 kırmızı), dikey hız 3.5 m/s altında. Gemiye kanca ile in.
-    </details>
-    <button class="main sec" id="menuSetBtn" style="font-size:14px;padding:9px 18px">⚙️ Ayarlar</button>
-    <div class="credit">Tasarım: Ahmet Karaaslan</div>
+    <div class="mgrid">
+      <section><div class="sec-t">1 · Hava aracını seç</div><div class="pcards" id="planeSel"></div></section>
+      <section><div class="sec-t">2 · Nereden başlıyorsun?</div>
+        <div class="tmap" id="tmap"><canvas id="tmapc"></canvas></div>
+        <div class="locinfo" id="locInfo"></div>
+        <div class="modes" id="modes"></div>
+      </section>
+    </div>
+    <button class="go" id="goBtn">▶ UÇUŞA BAŞLA</button>
+    <div class="mfoot">
+      <button id="menuSetBtn">⚙️ Ayarlar</button>
+      <details class="keys">
+        <summary>Kontroller</summary>
+        <b>Uçuş:</b> W/S (↑/↓) burun · A/D (←/→) yatış · Q/E dümen ve yerde burun tekerleği<br>
+        <b>Motor:</b> Shift / Ctrl gaz · savaş jetlerinde %87 üstü art yakıcı<br>
+        <b>Sistemler:</b> G iniş takımı · F flap indir · V flap topla · B hava freni · H iniş kancası · Boşluk (basılı) teker freni · K katapult<br>
+        <b>Helikopter:</b> sağdaki kol kolektif (Shift/Ctrl): yükselir-alçalır · çubuk eğim ve yatış, bırakınca kendini düzeltir · Q/E kuyruk rotoru<br>
+        <b>Planör:</b> motor yok · haritadaki turuncu halkalar termik (yükselen hava): içinde daire çizerek yüksel · B spoyler<br>
+        <b>Diğer:</b> C kamera · M menü · fareyle sürükle: etrafa bak · sağ üstteki haritaya dokun: yakınlaştır<br>
+        <b>Dokunmatik:</b> sol tarafta parmakla yönlendir, sağdaki kol gaz, alttaki paneller sistemler<br>
+        <b>İniş:</b> takım aşağı, flap 2, 3° süzülüş (PAPI: 2 beyaz 2 kırmızı), dikey hız 3.5 m/s altında. Gemiye kanca ile in.
+      </details>
+    </div>
   </div>
   <div class="card" id="loadCard" style="display:none">
     <h1>🛰️ Arazi yükleniyor</h1>
@@ -1201,13 +1245,77 @@ function buildKartal() {
   for (const sd of [-1, 1]) fin(g, [[4.6, 0], [7.6, 3.3], [8.9, 3.3], [9.3, 0]], 0.12, sd * 1.25, 0.5, sd * 0.2, grey, [7.7, 1.9, 1.25]);
   return g;
 }
+function buildYolcu() {
+  const g = new THREE.Group(), white = pm(0xf3f3ef, 0.4, 0.15), red = pm(0xc8102e, 0.45, 0.2), grey = pm(0xb9bdc1, 0.35, 0.7), dark = pm(0x1b1f24, 0.4, 0.5);
+  g.add(latheBody([[-19, 0], [-18.6, 0.7], [-17.8, 1.3], [-16.4, 1.8], [-14.5, 2.0], [10, 2.0], [14, 1.6], [17, 0.95], [19, 0.35]], 1, 1, white));
+  const ws = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.45, 0.8), dark); ws.position.set(0, 0.95, -16.7); ws.rotation.x = 0.5; g.add(ws);
+  const wins = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 0.32, 0.24), dark, 64), m4 = new THREE.Matrix4(); let k = 0;
+  for (const sd of [-1, 1]) for (let i = 0; i < 32; i++) { m4.makeTranslation(sd * 1.93, 0.55, -13 + i * 0.75); wins.setMatrixAt(k++, m4); }
+  g.add(wins);
+  for (const sd of [-1, 1]) { const ch = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.16, 27), red); ch.position.set(sd * 1.99, 0.08, -2); g.add(ch); }
+  wings(g, [[1.8, -3.5], [17, 4.5], [17, 6], [1.8, 4.5]], 0.35, -1.0, white);
+  for (const sd of [-1, 1]) {
+    const wl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.6, 1.2), red); wl.position.set(sd * 17, -0.2, 5.5); wl.rotation.z = -sd * 0.15; g.add(wl);
+    g.add(cyl(1.05, 0.95, 4.2, -2.0, sd * 6, -1.9, grey));
+    const ip = new THREE.Mesh(new THREE.CircleGeometry(0.92, 24), dark); ip.position.set(sd * 6, -1.9, -4.12); ip.rotation.y = Math.PI; g.add(ip);
+    const py = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.7, 2.6), white); py.position.set(sd * 6, -1.25, -1.4); g.add(py);
+  }
+  wings(g, [[1, 14], [7, 17.6], [7, 18.6], [1, 18]], 0.2, 0.6, white);
+  fin(g, [[12.5, 0], [17.5, 7], [19.4, 7], [19.2, 0]], 0.3, 0, 1.5, 0, red, [17.3, 3.6, 2.2]);
+  return g;
+}
+function buildPlanor() {
+  const g = new THREE.Group(), white = pm(0xf6f6f2, 0.3, 0.1), red = pm(0xc8102e, 0.4, 0.2);
+  g.add(latheBody([[-3.6, 0], [-3.4, 0.25], [-2.8, 0.42], [-1.6, 0.48], [-0.2, 0.42], [1.5, 0.22], [4.5, 0.12], [5.2, 0.1]], 0.9, 1, white));
+  const can = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), GLASS); can.scale.set(0.36, 0.42, 1.3); can.position.set(0, 0.2, -2.0); g.add(can);
+  wings(g, [[0.3, -0.6], [9, -0.2], [9, 0.25], [0.3, 0.5]], 0.12, 0.35, white);
+  for (const sd of [-1, 1]) { const tp = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.13, 0.46), red); tp.position.set(sd * 8.7, 0.35, 0.02); g.add(tp); }
+  fin(g, [[3.9, 0], [4.8, 1.5], [5.3, 1.5], [5.3, 0]], 0.08, 0, 0.1, 0, white, [4.75, 0.75, 0.55]);
+  wings(g, [[0.05, 4.6], [1.6, 4.8], [1.6, 5.2], [0.05, 5.35]], 0.06, 1.62, red);
+  return g;
+}
+function buildHeli() {
+  const g = new THREE.Group(), olive = pm(0x4b5a3a, 0.6, 0.25), dark = pm(0x1d2023, 0.6, 0.4), metal = pm(0x7a7d80, 0.4, 0.8);
+  g.add(latheBody([[-3.2, 0], [-3.05, 0.45], [-2.5, 0.95], [-1.3, 1.15], [0.6, 1.12], [1.7, 0.8], [2.4, 0.4], [2.6, 0]], 0.9, 1.0, olive));
+  const can = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), GLASS); can.scale.set(0.82, 0.78, 1.25); can.position.set(0, 0.12, -2.05); g.add(can);
+  g.add(cyl(0.32, 0.14, 6.8, 5.6, 0, 0.35, olive));
+  const eh = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.5, 1.9), olive); eh.position.set(0, 1.08, 0.3); eh.castShadow = true; g.add(eh);
+  fin(g, [[7.6, 0], [8.4, 1.4], [9.0, 1.4], [8.95, 0]], 0.08, 0, 0.4, 0, olive, [8.5, 0.72, 0.55]);
+  wings(g, [[0.05, 7.2], [1.1, 7.5], [1.1, 7.9], [0.05, 8.0]], 0.05, 0.4, olive);
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 0.55, 10), metal); mast.position.set(0, 1.5, -0.3); g.add(mast);
+  const rotor = new THREE.Group(); rotor.position.set(0, 1.78, -0.3); g.add(rotor);
+  for (let k = 0; k < 4; k++) { const bl = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.04, 5.9), dark); bl.geometry.translate(0, 0, 3.0); bl.rotation.y = k * Math.PI / 2; bl.castShadow = true; rotor.add(bl); }
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(6.0, 48), new THREE.MeshBasicMaterial({ color: 0x222222, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide }));
+  disc.rotation.x = -Math.PI / 2; disc.position.y = 1.8; disc.position.z = -0.3; g.add(disc);
+  const tr = new THREE.Group(); tr.position.set(0.18, 1.25, 8.65); g.add(tr);
+  for (let k = 0; k < 2; k++) { const bl = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1.5, 0.14), dark); bl.rotation.x = k * Math.PI / 2; tr.add(bl); }
+  for (const sd of [-1, 1]) {
+    g.add(cyl(0.06, 0.06, 4.0, -0.5, sd * 1.05, -1.55, metal));
+    for (const z of [-1.5, 0.6]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.65, 0.07), metal); st.position.set(sd * 0.93, -1.22, z); st.rotation.z = sd * 0.35; g.add(st); }
+  }
+  g.userData.rotor = rotor; g.userData.trotor = tr; g.userData.disc = disc;
+  return g;
+}
+const ALLCTL = ['ctlGear', 'ctlFlap', 'ctlSb', 'ctlHook', 'ctlBrk'];
 const PLANES = {
-  ayaz: { name: 'Ayaz', desc: 'Tek motor · art yakıcı', eye: [0, 0.95, -3.6], gear: [-4.8, 1.35, 0.9], hook: 7.0, flames: [[0, 0.04, 8.65, 0.55]],
+  ayaz: { type: 'jet', name: 'Ayaz', desc: 'Tek motorlu savaş jeti', ck: true, thr: 'single', ctl: ALLCTL, stats: [85, 90], camK: 1,
+    eye: [0, 0.95, -3.6], gear: [-4.8, 1.35, 0.9], hook: 7.0, flames: [[0, 0.04, 8.65, 0.55]], vApp: 76, thrApp: 0.25, vCruise: 190, thrCruise: 0.7,
     ac: { m: 12000, S: 28, mil: 79000, ab: 127000, CL0: 0.12, CLa: 3.7, aStall: 0.42, CD0: 0.021, K: 0.12, mainZ: 0.9, roll: 4.2, gmax: 9 } },
-  kartal: { name: 'Kartal', desc: 'Çift motor · ağır avcı', eye: [0, 0.98, -5.2], gear: [-6.8, 1.9, 1.4], hook: 8.8, flames: [[-0.78, -0.12, 9.9, 0.5], [0.78, -0.12, 9.9, 0.5]],
+  kartal: { type: 'jet', name: 'Kartal', desc: 'Çift motorlu ağır avcı', ck: true, thr: 'twin', ctl: ALLCTL, stats: [95, 75], camK: 1.25,
+    eye: [0, 0.98, -5.2], gear: [-6.8, 1.9, 1.4], hook: 8.8, flames: [[-0.78, -0.12, 9.9, 0.5], [0.78, -0.12, 9.9, 0.5]], vApp: 78, thrApp: 0.22, vCruise: 190, thrCruise: 0.65,
     ac: { m: 20000, S: 56, mil: 130000, ab: 210000, CL0: 0.1, CLa: 3.5, aStall: 0.45, CD0: 0.022, K: 0.11, mainZ: 1.4, roll: 3.4, gmax: 9 }, build: buildKartal },
-  atmaca: { name: 'Atmaca', desc: 'Eğitim jeti · çevik', eye: [0, 0.75, -2.5], gear: [-3.3, 1.25, 0.6], hook: 4.8, flames: [[0, 0, 6.1, 0.35]],
+  atmaca: { type: 'jet', name: 'Atmaca', desc: 'Eğitim jeti, çevik', ck: true, thr: 'trainer', ctl: ALLCTL, stats: [55, 85], camK: 0.85,
+    eye: [0, 0.75, -2.5], gear: [-3.3, 1.25, 0.6], hook: 4.8, flames: [[0, 0, 6.1, 0.35]], vApp: 60, thrApp: 0.32, vCruise: 120, thrCruise: 0.7,
     ac: { m: 5000, S: 17, mil: 25000, ab: 25000, CL0: 0.15, CLa: 4.2, aStall: 0.38, CD0: 0.03, K: 0.1, mainZ: 0.6, roll: 3.2, gmax: 7.5 }, build: buildAtmaca },
+  yolcu: { type: 'jet', name: 'Yolcu Uçağı', desc: 'Çift motor, 180 koltuk', ck: false, thr: 'airliner', ctl: ['ctlGear', 'ctlFlap', 'ctlSb', 'ctlBrk'], stats: [70, 25], camK: 2.6,
+    eye: [-0.5, 1.0, -16.2], gear: [-14, 3.2, 1.5], gearY: -1.9, gearS: 0.9, hook: 0, flames: [], vApp: 72, thrApp: 0.22, vCruise: 130, thrCruise: 0.55,
+    ac: { m: 65000, S: 122, mil: 240000, ab: 240000, CL0: 0.25, CLa: 5.0, aStall: 0.28, CD0: 0.024, K: 0.045, mainZ: 1.5, roll: 0.9, gmax: 2.5, flapCL: 0.55 }, build: buildYolcu },
+  planor: { type: 'glider', name: 'Planör', desc: 'Motorsuz, termik avcısı', ck: false, thr: 'none', ctl: ['ctlFlap', 'ctlSb', 'ctlBrk'], stats: [20, 50], camK: 1.15,
+    eye: [0, 0.45, -1.9], gear: [-1.6, 0.25, 0.3], gearY: -0.3, gearS: 0.35, hook: 0, flames: [], vApp: 30, thrApp: 0, vCruise: 30, thrCruise: 0,
+    ac: { m: 520, S: 14, mil: 0, ab: 0, CL0: 0.35, CLa: 5.6, aStall: 0.24, CD0: 0.008, K: 0.018, mainZ: 0.3, roll: 1.3, gmax: 5.3, flapCL: 0.18, gearCD: 0.002 }, build: buildPlanor },
+  heli: { type: 'heli', name: 'Helikopter', desc: 'Her yere konar, havada asılı kalır', ck: false, thr: 'heli', ctl: [], stats: [25, 60], camK: 1.1, noGear: true,
+    eye: [0.42, 0.35, -1.75], gear: [-1, 1, 0], hook: 0, flames: [], vApp: 30, thrApp: 0.52, vCruise: 40, thrCruise: 0.52,
+    ac: { m: 4200, S: 0.01, mil: 0, ab: 0, CL0: 0, CLa: 0, aStall: 1, CD0: 0, K: 0, mainZ: 0, gearH: 1.62, tmax: 2.0, roll: 2, gmax: 3 }, build: buildHeli },
 };
 PLANES.ayaz.body = P.ayazBody; PLANES.ayaz.hide = P.ayazHide;
 let planeId = (() => { try { const v = localStorage.getItem('du_plane'); return PLANES[v] ? v : 'ayaz'; } catch (e) { return 'ayaz'; } })();
@@ -1223,13 +1331,21 @@ function computeThetaMax(body) {
 }
 function applyPlane(id) {
   const d = PLANES[id] || PLANES.ayaz; planeId = PLANES[id] ? id : 'ayaz';
-  Object.assign(AC, d.ac);
+  Object.assign(AC, AC_DEF, d.ac, { type: d.type, hasHook: !!d.hook, fixedGear: d.type === 'glider', offField: d.type === 'glider' });
+  const gy = d.gearY ?? -0.45, gs = d.gearS ?? 1;
+  if (!d.ac.gearH) AC.gearH = -gy + 1.6 * gs;
+  P.noGear = !!d.noGear; P.useCK = !!d.ck;
   if (P.body) plane.remove(P.body);
   if (!d.body) d.body = d.build();
   P.body = d.body; plane.add(P.body); P.hideInCockpit = d.hide || [];
   EYE.set(...d.eye); CK.group.position.copy(EYE);
-  P.gear[0].position.set(0, -0.45, d.gear[0]); P.gear[1].position.set(-d.gear[1], -0.45, d.gear[2]); P.gear[2].position.set(d.gear[1], -0.45, d.gear[2]);
-  P.hook.position.z = d.hook;
+  P.gear[0].position.set(0, gy, d.gear[0]); P.gear[1].position.set(-d.gear[1], gy, d.gear[2]); P.gear[2].position.set(d.gear[1], gy, d.gear[2]);
+  P.gear.forEach(gp => gp.scale.setScalar(gs));
+  P.hook.position.z = d.hook; P.hook.visible = !!d.hook;
+  const vis = (id, on) => { $(id).style.display = on ? '' : 'none'; };
+  vis('cGear', d.ctl.includes('ctlGear')); vis('cFlap', d.ctl.includes('ctlFlap')); vis('cSb', d.ctl.includes('ctlSb')); vis('cHook', d.ctl.includes('ctlHook'));
+  vis('cAb', AC.ab > AC.mil); vis('cBrk', d.type !== 'heli');
+  ctlSig = ''; try { renderControls(true); } catch (e) {}
   P.flames.forEach((f, i) => { const fd = d.flames[i]; f.userData.on = !!fd; if (fd) { f.position.set(fd[0], fd[1], fd[2]); f.userData.s = fd[3] / 0.55; } });
   AC.thetaMax = computeThetaMax(P.body);
   if (!CK.throttle2) {
@@ -1244,15 +1360,29 @@ function applyPlane(id) {
   try { localStorage.setItem('du_plane', planeId); } catch (e) {}
   renderPlaneSel();
 }
+const SIL = {
+  ayaz: '<path d="M50 6 L54 22 L55 40 L86 62 L86 68 L56 64 L57 80 L68 90 L68 94 L50 90 L32 94 L32 90 L43 80 L44 64 L14 68 L14 62 L45 40 L46 22 Z"/>',
+  kartal: '<path d="M50 4 L54 18 L57 34 L90 58 L90 66 L60 64 L60 82 L74 90 L74 95 L54 92 L50 96 L46 92 L26 95 L26 90 L40 82 L40 64 L10 66 L10 58 L43 34 L46 18 Z"/>',
+  atmaca: '<path d="M50 6 L53 16 L54 36 L92 44 L92 50 L54 54 L53 78 L66 84 L66 88 L50 87 L34 88 L34 84 L47 78 L46 54 L8 50 L8 44 L46 36 L47 16 Z"/>',
+  yolcu: '<path d="M50 2 L53 8 L53 38 L92 60 L92 64 L53 54 L53 84 L66 92 L66 95 L50 93 L34 95 L34 92 L47 84 L47 54 L8 64 L8 60 L47 38 L47 8 Z"/><rect x="29" y="44" width="6" height="10" rx="2"/><rect x="65" y="44" width="6" height="10" rx="2"/>',
+  planor: '<path d="M50 14 L52 20 L52 36 L99 39 L99 42 L52 44 L51 84 L60 86 L60 89 L50 88 L40 89 L40 86 L49 84 L48 44 L1 42 L1 39 L48 36 L48 20 Z"/>',
+  heli: '<circle cx="50" cy="40" r="38" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.55)" stroke-dasharray="5 4"/><ellipse cx="50" cy="40" rx="9" ry="16"/><rect x="48.5" y="54" width="3" height="36"/><rect x="43" y="86" width="14" height="3"/><path d="M50 40 L88 40 M50 40 L12 40 M50 40 L50 2 M50 40 L50 78" stroke="#dfe6ee" stroke-width="2.4"/>',
+};
 function renderPlaneSel() {
-  $('planeSel').innerHTML = Object.entries(PLANES).map(([k, d]) => `<button data-plane="${k}" class="${k === planeId ? 'sel' : ''}">${d.name}<small>${d.desc}</small></button>`).join('');
+  $('planeSel').innerHTML = Object.entries(PLANES).map(([k, d]) => `<button data-plane="${k}" class="pc ${k === planeId ? 'sel' : ''}">
+    <svg viewBox="0 0 100 100"><defs><linearGradient id="pg${k}" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9fb0c2"/></linearGradient></defs><g fill="url(#pg${k})">${SIL[k]}</g></svg>
+    <b>${d.name}</b><small>${d.desc}</small>
+    <span class="st"><i>Hız</i><em><u style="width:${d.stats[0]}%"></u></em></span><span class="st"><i>Çeviklik</i><em><u style="width:${d.stats[1]}%"></u></em></span></button>`).join('');
+  renderLocs();
 }
 $('planeSel').addEventListener('click', e => { const b = e.target.closest('[data-plane]'); if (b) applyPlane(b.dataset.plane); });
 
 // =====================================================================
 // Uçuş modeli (6 serbestlik dereceli, aerodinamik kuvvetler + fly-by-wire)
 // =====================================================================
-const AC = { m: 12000, S: 28, mil: 79000, ab: 127000, CL0: 0.12, CLa: 3.7, aStall: 0.42, CD0: 0.021, K: 0.12, gearH: 2.05, mainZ: 0.9, roll: 4.2, gmax: 9, thetaMax: 0.2 };
+const AC = { m: 12000, S: 28, mil: 79000, ab: 127000, CL0: 0.12, CLa: 3.7, aStall: 0.42, CD0: 0.021, K: 0.12, gearH: 2.05, mainZ: 0.9, roll: 4.2, gmax: 9, thetaMax: 0.2,
+  flapCL: 0.275, gearCD: 0.025, tmax: 0, type: 'jet', offField: false, fixedGear: false, hasHook: true };
+const AC_DEF = { ...AC };
 const S = {
   pos: V3(), vel: V3(), quat: new THREE.Quaternion(), w: V3(),
   thr: 0, eng: 0, abl: 0, gear: 1, gearCmd: 1, flap: 0, flapCmd: 0, sb: 0, sbCmd: 0, hook: 0, hookCmd: 0, brake: 0, parkBrake: false,
@@ -1273,6 +1403,76 @@ function surfaceAt(x, z) {
   return { h: rw ? h + RWY_Y : h, vel: ZERO, paved: !!rw, kind: rw ? 'runway' : 'ground', rw };
 }
 
+// ---------- termikler (planör için yükselen hava) ----------
+const TH_CELL = 3500, thCache = new Map(), vAir = V3();
+function thermal(i, j) {
+  const k = i + ',' + j; if (thCache.has(k)) return thCache.get(k);
+  const h = n => { const v = Math.sin(i * 127.1 + j * 311.7 + n * 74.7) * 43758.5453; return v - Math.floor(v); };
+  let t = null;
+  if (h(1) < 0.5) {
+    const x = (i + 0.2 + 0.6 * h(2)) * TH_CELL, z = (j + 0.2 + 0.6 * h(3)) * TH_CELL, gh = terrainH(x, z);
+    if (gh !== gh) return null;
+    if (gh > 5) t = { x, z, r: 200 + 220 * h(4), w: 2 + 2.8 * h(5) };
+  }
+  thCache.set(k, t); return t;
+}
+function updraft(x, y, z) {
+  const t = thermal(Math.floor(x / TH_CELL), Math.floor(z / TH_CELL)); if (!t) return 0;
+  const d2 = ((x - t.x) ** 2 + (z - t.z) ** 2) / (t.r * t.r); if (d2 > 6) return 0;
+  return t.w * Math.exp(-d2) * (1 - smooth(2300, 2800, y)) - 0.5 * Math.exp(-d2 / 3) * (d2 > 1.2 ? 1 : 0);
+}
+function slopeOK(x, z) { const a = terrainH(x + 4, z), b = terrainH(x - 4, z), c = terrainH(x, z + 4), d = terrainH(x, z - 4); return Math.abs(a - b) < 1.4 && Math.abs(c - d) < 1.4; }
+
+// ---------- helikopter (stabilizasyonlu, açı komutlu) ----------
+function heliStep(dt, rho) {
+  const q = S.quat, v = S.vel;
+  S.eng += ((0.55 + 0.45 * S.thr) - S.eng) * (1 - Math.exp(-dt / 1.2)); S.abl = 0;
+  fwd.set(0, 0, -1).applyQuaternion(q); up.set(0, 1, 0).applyQuaternion(q); right.set(1, 0, 0).applyQuaternion(q);
+  const va = vAir.copy(v); va.y -= updraft(S.pos.x, S.pos.y, S.pos.z);
+  const Vs = va.length(); S.V = Vs; S.mach = Vs / 340; S.alpha = 0; S.beta = 0; S.stall = false;
+  const g0 = surfaceAt(S.pos.x, S.pos.z), agl = S.pos.y - AC.gearH - Math.max(g0.h, 0), hs = Math.hypot(va.x, va.z);
+  const T = S.thr * AC.tmax * AC.m * 9.81 * (rho / 1.225) * (1 + 0.22 * Math.exp(-Math.max(agl, 0) / 5)) * (1 + 0.1 * smooth(8, 25, hs)) / Math.max(up.y, 0.8); // eğilince kolektif desteği
+  S.thrust = T;
+  F.set(0, -AC.m * 9.81, 0).addScaledVector(up, T);
+  const vf = va.dot(fwd), vu = va.dot(up), vr = va.dot(right), k = 0.5 * rho;
+  F.addScaledVector(fwd, -k * 2.4 * vf * Math.abs(vf)).addScaledVector(right, -k * 9 * vr * Math.abs(vr)).addScaledVector(up, -k * 6 * vu * Math.abs(vu));
+  F.y -= AC.m * 0.8 * va.y; // rotor indüklenmiş akış sönümü
+  S.nz = T * up.y / (AC.m * 9.81);
+  const theta = Math.asin(clamp(fwd.y, -1, 1)), bank = Math.asin(clamp(-right.y, -1, 1));
+  let cP = 2.5 * (input.pitch * 0.42 - theta), cR = -2.5 * (input.roll * 0.55 - bank);
+  let cY = -input.yaw * 1.1 - 9.81 * Math.tan(bank) / Math.max(hs, 12) * smooth(10, 25, hs);
+  if (S.onGround) { cP = 0; cR = 0; if (S.thr < 0.3) cY = 0; }
+  const kr = 1 - Math.exp(-dt * 6);
+  S.w.x += (cP - S.w.x) * kr; S.w.y += (cY - S.w.y) * kr; S.w.z += (cR - S.w.z) * kr;
+  const wl = S.w.length();
+  if (wl > 1e-7) { dq.setFromAxisAngle(tmp.copy(S.w).divideScalar(wl), wl * dt); q.multiply(dq).normalize(); }
+  if (S.onGround) {
+    const sf = S.surf;
+    if (F.y > 0) { S.onGround = false; S.landed = false; v.copy(sf.vel); }
+    else {
+      v.copy(sf.vel); S.pos.addScaledVector(v, dt);
+      const s2 = surfaceAt(S.pos.x, S.pos.z); if (s2.kind !== 'unknown') { S.surf = s2; S.pos.y = s2.h + AC.gearH; }
+      S.stopped = true; return;
+    }
+  }
+  v.addScaledVector(F, dt / AC.m); S.pos.addScaledVector(v, dt);
+  const sf = surfaceAt(S.pos.x, S.pos.z), low = S.pos.y - AC.gearH * Math.cos(theta) * Math.cos(bank);
+  if (low <= sf.h) {
+    const sink = sf.vel.y - v.y, rel = Math.hypot(v.x - sf.vel.x, v.z - sf.vel.z);
+    if (sf.kind === 'water') return crash('Denize düştün!');
+    if (sf.kind === 'unknown') return crash('Kaza!');
+    if (sf.kind === 'deck' && S.pos.y < SHIP.deckY - 1) return crash('Gemiye çarptın!');
+    if (sink > 3.2) return crash(`Çok sert indin (${sink.toFixed(1)} m/s)!`);
+    if (Math.abs(bank) > 0.26 || Math.abs(theta) > 0.3) return crash('Helikopter devrildi!');
+    if (rel > 12) return crash('Çok hızlı kondun!');
+    if (sf.kind === 'ground' && !slopeOK(S.pos.x, S.pos.z)) return crash('Eğimli zemine kondun, devrildin!');
+    S.onGround = true; S.surf = sf; S.pos.y = sf.h + AC.gearH; v.copy(sf.vel); S.w.set(0, 0, 0);
+    const e = new THREE.Euler().setFromQuaternion(q, 'YXZ'); q.setFromEuler(new THREE.Euler(0, e.y, 0, 'YXZ'));
+    if (!S.landed && S.time > 3) { S.landed = true; toast(`Kondun · ${sink.toFixed(1)} m/s ${sink < 1 ? '— tüy gibi! 🎉' : ''}`); }
+  }
+  if (S.pos.y > 6000) S.pos.y = 6000;
+}
+
 function step(dt) {
   if (!S.alive) return;
   S.time += dt;
@@ -1291,26 +1491,29 @@ function step(dt) {
   S.abl += (abC - S.abl) * (1 - Math.exp(-dt * 2.5));
   const alt = S.pos.y, rho = 1.225 * Math.exp(-alt / 8500), sig = rho / 1.225;
   S.thrust = ((0.05 + 0.95 * S.eng) * AC.mil + S.abl * (AC.ab - AC.mil)) * Math.pow(sig, 0.7);
+  if (AC.type === 'heli') return heliStep(dt, rho);
   // eksenler ve hava açıları
   fwd.set(0, 0, -1).applyQuaternion(q); up.set(0, 1, 0).applyQuaternion(q); right.set(1, 0, 0).applyQuaternion(q);
-  const v = S.vel, Vs = v.length();
-  const vf = v.dot(fwd), vu = v.dot(up), vr = v.dot(right);
+  const v = S.vel, va = vAir.copy(v); va.y -= updraft(S.pos.x, S.pos.y, S.pos.z);
+  const Vs = va.length();
+  const vf = va.dot(fwd), vu = va.dot(up), vr = va.dot(right);
   const alpha = Vs > 2 ? Math.atan2(-vu, Math.max(vf, 0.1)) : 0, beta = Vs > 2 ? Math.atan2(vr, Math.max(vf, 0.1)) : 0;
   const qbar = 0.5 * rho * Vs * Vs;
   S.mach = Vs / (340.3 - 0.004 * alt); S.V = Vs; S.alpha = alpha; S.beta = beta;
   // aerodinamik katsayılar
-  const aS = AC.aStall - 0.02 * S.flap, fCL = 0.275 * S.flap, aa = Math.abs(alpha);
+  const aS = AC.aStall - 0.02 * S.flap, fCL = AC.flapCL * S.flap, aa = Math.abs(alpha);
   let cl;
   if (aa <= aS) cl = AC.CL0 + AC.CLa * alpha + fCL;
   else { const clMax = AC.CL0 + AC.CLa * aS + fCL; cl = Math.sign(alpha) * clMax * (1 - 0.45 * smooth(aS, aS + 0.35, aa)); }
+  if (AC.type === 'glider') cl -= 0.35 * S.sb; // spoyler
   const cd0 = AC.CD0 + 0.035 * smooth(0.82, 1.02, S.mach) + 0.02 * smooth(1.0, 1.3, S.mach);
-  const cd = cd0 + AC.K * cl * cl + 0.0125 * S.flap + 0.005 * S.flap * S.flap + 0.025 * S.gear + 0.07 * S.sb + (aa > aS ? 1.1 * Math.sin(aa) ** 2 : 0);
+  const cd = cd0 + AC.K * cl * cl + 0.0125 * S.flap + 0.005 * S.flap * S.flap + AC.gearCD * S.gear + 0.07 * S.sb + (aa > aS ? 1.1 * Math.sin(aa) ** 2 : 0);
   S.stall = aa > aS * 0.92 && Vs > 20;
   // kuvvetler
   F.set(0, -AC.m * 9.81, 0).addScaledVector(fwd, S.thrust);
   let lift = 0;
   if (Vs > 0.5) {
-    vhat.copy(v).divideScalar(Vs);
+    vhat.copy(va).divideScalar(Vs);
     ld.copy(up).addScaledVector(vhat, -up.dot(vhat));
     if (ld.lengthSq() > 1e-6) { ld.normalize(); lift = qbar * AC.S * cl; F.addScaledVector(ld, lift); }
     F.addScaledVector(vhat, -qbar * AC.S * cd);
@@ -1374,7 +1577,7 @@ function step(dt) {
       const rel = V3().copy(v).sub(sf.vel); rel.y = 0;
       let along = rel.dot(tmp), lat = rel.dot(tmp2);
       const brake = Math.max(S.brake, S.parkBrake ? 1 : 0);
-      let decel = (0.018 + brake * 0.5) * N / AC.m;
+      let decel = (0.018 + (S.surf.paved ? 0 : 0.09) + brake * 0.5) * N / AC.m;
       if (S.arrested) decel = 30;
       along -= Math.sign(along) * Math.min(Math.abs(along), decel * dt);
       lat *= Math.exp(-dt * 12);
@@ -1394,7 +1597,7 @@ function step(dt) {
       if (s > 38 && s < 92 && lat < 14) { S.arrested = true; toast(`${Math.min(4, Math.max(1, Math.round((s - 33) / 12)))}. tel yakalandı! 🎯`); }
     }
     if (sf.kind === 'water' || sf.h < S.pos.y - gearOffset(theta) - 1.5) { S.onGround = false; }
-    else if (!sf.paved && S.V > 22) return crash('Pistten çıktın!');
+    else if (!sf.paved && S.V > 22 && !AC.offField) return crash('Pistten çıktın!');
     else { S.surf = sf; S.pos.y = sf.h + gearOffset(theta); }
     if (S.onGround && S.stopped && !S.landed && S.time > 2 && S.touchdown) { S.landed = true; toast(S.arrested ? 'Gemiye indin! Tebrikler 🎉' : 'Durdun. Güzel iniş! 🎉'); }
   } else {
@@ -1405,7 +1608,7 @@ function step(dt) {
       const sink = sf.vel.y - v.y;
       if (sf.kind === 'water') return crash('Denize düştün!');
       if (sf.kind === 'deck' && S.pos.y < SHIP.deckY - 1) return crash('Gemiye çarptın!');
-      if (!sf.paved) return crash(sf.kind === 'unknown' ? 'Kaza!' : 'Araziye çarptın!');
+      if (!sf.paved && !(AC.offField && sf.kind === 'ground' && slopeOK(S.pos.x, S.pos.z))) return crash(sf.kind === 'unknown' ? 'Kaza!' : 'Araziye çarptın!');
       if (!gearDown) return crash('İniş takımı kapalıydı!');
       if (Math.abs(right.y) > 0.22) return crash('Kanat yere sürtündü!');
       if (theta < -0.06) return crash('Burun tekerleğiyle sert indin!');
@@ -1424,7 +1627,17 @@ function step(dt) {
 // =====================================================================
 const rwById = id => runways.find(r => r.a === id || r.b === id);
 const REGIONS = { antalya: [36.9, 30.8], elazig: [38.6, 39.28], ankara: [40.13, 33.0], istanbul: [41.08, 29.0] };
-const START_REGION = { ela: 'elazig', esb: 'ankara', saw: 'istanbul', ist: 'istanbul' };
+const LOCS = {
+  ayt: { name: 'Antalya Havalimanı', sub: '3 pist · Toroslar ve Akdeniz', lat: 36.9, lon: 30.8, rw: '36R', end: 'B', region: 'antalya', lb: 'r' },
+  gzp: { name: 'Gazipaşa-Alanya', sub: 'Dağların dibinde kısa pist', lat: 36.3, lon: 32.3, rw: '08', end: 'A', region: 'antalya', lb: 'r' },
+  isp: { name: 'Isparta', sub: '862 m rakımda göller bölgesi', lat: 37.86, lon: 30.37, rw: '05', end: 'A', region: 'antalya', lb: 'l' },
+  mtn: { name: 'Toroslar', sub: 'Dağların üstünde, havada', lat: 36.8, lon: 30.62, dlat: 37.3, dlon: 31.9, region: 'antalya', lb: 'r', icon: '⛰' },
+  ship: { name: 'Uçak Gemisi', sub: 'Antalya Körfezi · katapult ve durdurucu teller', lat: 36.7, lon: 30.74, dlat: 36.2, dlon: 30.75, region: 'antalya', lb: 'b', icon: '⚓' },
+  ist: { name: 'İstanbul Havalimanı', sub: '6 pist · 3D şehir', lat: 41.27, lon: 28.73, rw: '35L', end: 'B', region: 'istanbul', lb: 't' },
+  saw: { name: 'Sabiha Gökçen', sub: 'Anadolu yakası, Boğaz yakınında', lat: 40.9, lon: 29.31, rw: '06L', end: 'A', region: 'istanbul', lb: 'r' },
+  esb: { name: 'Ankara Esenboğa', sub: '952 m rakım · başkent', lat: 40.13, lon: 33.0, rw: '03R', end: 'A', region: 'ankara', lb: 'r' },
+  ela: { name: 'Elazığ', sub: 'Doğu Anadolu dağları', lat: 38.6, lon: 39.28, rw: '07', end: 'A', region: 'elazig', lb: 'l' },
+};
 let region = 'antalya';
 function setRegion(name) {
   if (name === region) return;
@@ -1432,43 +1645,70 @@ function setRegion(name) {
   buildRunwayData(); buildRunwayScene();
   SHIP.center.copy(ll2w(36.70, 30.74)); shipUpdate(0);
   for (const c of chunks.values()) disposeChunk(c);
-  chunks.clear(); clearBuildings();
+  chunks.clear(); clearBuildings(); thCache.clear();
 }
 function headingQuat(h, pitch = 0) { return new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, Math.atan2(-h.x, -h.z), 0, 'YXZ')); }
-function spawn(id) {
-  setRegion(START_REGION[id] || 'antalya');
-  Object.assign(S, { w: V3(), thr: 0, eng: 0.1, abl: 0, gear: 1, gearCmd: 1, flap: 1, flapCmd: 1, sb: 0, sbCmd: 0, hook: 0, hookCmd: 0, brake: 0, parkBrake: false,
-    onGround: false, surf: null, arrested: false, cat: null, alive: true, stopped: false, landed: false, touchdown: false, time: 0, startId: id });
+const engFor = t => AC.ab > AC.mil ? Math.min(t / 0.85, 1) : t;
+function spawn(loc, mode) {
+  const d = PLANES[planeId], T = AC.type;
+  if (!LOCS[loc]) loc = 'ayt';
+  if (loc === 'ship' && (T === 'glider' || planeId === 'yolcu')) { loc = 'ayt'; mode = 'ground'; }
+  const L = LOCS[loc];
+  setRegion(L.region);
+  Object.assign(S, { w: V3(), thr: 0, eng: T === 'glider' ? 0 : 0.1, abl: 0, gear: 1, gearCmd: 1, flap: 1, flapCmd: 1, sb: 0, sbCmd: 0, hook: 0, hookCmd: 0, brake: 0, parkBrake: false,
+    onGround: false, surf: null, arrested: false, cat: null, alive: true, stopped: false, landed: false, touchdown: false, time: 0, startId: loc, startMode: mode });
   S.vel.set(0, 0, 0);
   shipUpdate(0);
+  const setThr = t => { S.thr = t; S.eng = engFor(t); };
   const ground = (r, fromEnd) => {
     const dir = fromEnd === 'A' ? r.d.clone() : r.d.clone().negate();
     const th = fromEnd === 'A' ? r.A : r.B, s = fromEnd === 'A' ? 60 : r.L - 60;
     S.pos.copy(th).addScaledVector(dir, 60); S.pos.y = rwElev(r, s) + RWY_Y + gearOffset(0);
     S.quat.copy(headingQuat(dir)); S.onGround = true; S.surf = { h: rwElev(r, s) + RWY_Y, vel: ZERO, paved: true, kind: 'runway' }; S.parkBrake = true;
   };
-  if (id === 'ayt') ground(rwById('36R'), 'B');
-  else if (id === 'gzp') ground(rwById('08'), 'A');
-  else if (id === 'isp') ground(rwById('05'), 'A');
-  else if (id === 'ela') ground(rwById('07'), 'A');
-  else if (id === 'esb') ground(rwById('03R'), 'A');
-  else if (id === 'saw') ground(rwById('06L'), 'A');
-  else if (id === 'ist') ground(rwById('35L'), 'B');
-  else if (id === 'ship') {
-    S.cat = { phase: 'hold', s: 0, sd: 0 }; S.onGround = true; S.flap = S.flapCmd = 1;
-    shipToWorld(CAT.x, SHIP.deckY + gearOffset(0), CAT.z0, S.pos); S.vel.copy(SHIP.vel);
-    S.quat.setFromEuler(new THREE.Euler(0, SHIP.psi, 0, 'YXZ')); S.surf = { h: SHIP.deckY, vel: SHIP.vel, paved: true, kind: 'deck' };
-  } else if (id === 'appr') {
-    const r = rwById('36R'), dir = r.d.clone().negate(), dist = 11000;
-    S.pos.copy(r.B).addScaledVector(dir, -dist); S.pos.y = r.eB + dist * Math.tan(3 * D2R) + 15;
-    S.quat.copy(headingQuat(dir, 0.1)); S.vel.copy(dir).multiplyScalar(76);
-    S.flap = S.flapCmd = 2; S.thr = 0.42; S.eng = 0.42 / 0.85;
-  } else if (id === 'mtn') {
+  const apprRw = (r, fromEnd) => {
+    const dir = fromEnd === 'A' ? r.d.clone() : r.d.clone().negate(), th = fromEnd === 'A' ? r.A : r.B, el = fromEnd === 'A' ? r.eA : r.eB;
+    const dist = T === 'heli' ? 3000 : T === 'glider' ? 5000 : 11000;
+    S.pos.copy(th).addScaledVector(dir, -dist);
+    S.pos.y = el + (T === 'heli' ? 250 : dist * Math.tan(3 * D2R) + 15 + (T === 'glider' ? 120 : 0));
+    S.quat.copy(headingQuat(dir, T === 'heli' ? 0 : 0.08)); S.vel.copy(dir).multiplyScalar(d.vApp);
+    S.flap = S.flapCmd = T === 'glider' ? 1 : 2; setThr(d.thrApp);
+  };
+  const release = (r, fromEnd) => {
+    const dir = fromEnd === 'A' ? r.d.clone() : r.d.clone().negate(), th = fromEnd === 'A' ? r.A : r.B, el = fromEnd === 'A' ? r.eA : r.eB;
+    S.pos.copy(th).addScaledVector(dir, 1500); S.pos.y = el + 1200;
+    S.quat.copy(headingQuat(dir)); S.vel.copy(dir).multiplyScalar(d.vCruise); S.flap = S.flapCmd = 0;
+  };
+  if (loc === 'mtn') {
     S.pos.copy(ll2w(36.80, 30.62)); S.pos.y = 2000;
     const dir = V3(-0.5, 0, 0.866).normalize(); // güneybatıya, Beydağları'na doğru
-    S.quat.copy(headingQuat(dir)); S.vel.copy(dir).multiplyScalar(190);
-    S.gear = S.gearCmd = 0; S.flap = S.flapCmd = 0; S.thr = 0.7; S.eng = 0.7 / 0.85;
+    S.quat.copy(headingQuat(dir)); S.vel.copy(dir).multiplyScalar(d.vCruise);
+    if (T === 'jet') S.gear = S.gearCmd = 0;
+    S.flap = S.flapCmd = 0; setThr(d.thrCruise);
+  } else if (loc === 'ship') {
+    const c = Math.cos(SHIP.psi), sn = Math.sin(SHIP.psi);
+    if (mode === 'appr') {
+      const axW = V3(SHIP_AXIS.x * c + SHIP_AXIS.z * sn, 0, -SHIP_AXIS.x * sn + SHIP_AXIS.z * c).normalize();
+      const aimL = SHIP_S0.clone().addScaledVector(SHIP_AXIS, 69), aim = shipToWorld(aimL.x, SHIP.deckY, aimL.z), dist = T === 'heli' ? 1500 : 4500;
+      S.pos.copy(aim).addScaledVector(axW, -dist); S.pos.y = SHIP.deckY + (T === 'heli' ? 120 : dist * Math.tan(3.5 * D2R));
+      S.quat.copy(headingQuat(axW, T === 'heli' ? 0 : 0.08)); S.vel.copy(axW).multiplyScalar(d.vApp).add(SHIP.vel);
+      S.flap = S.flapCmd = 2; S.hook = S.hookCmd = AC.hasHook ? 1 : 0; setThr(d.thrApp);
+    } else if (T === 'heli') {
+      shipToWorld(-12, SHIP.deckY + gearOffset(0), 40, S.pos); S.vel.copy(SHIP.vel);
+      S.quat.setFromEuler(new THREE.Euler(0, SHIP.psi, 0, 'YXZ')); S.onGround = true; S.surf = { h: SHIP.deckY, vel: SHIP.vel, paved: true, kind: 'deck' };
+    } else {
+      S.cat = { phase: 'hold', s: 0, sd: 0 }; S.onGround = true; S.flap = S.flapCmd = 1;
+      shipToWorld(CAT.x, SHIP.deckY + gearOffset(0), CAT.z0, S.pos); S.vel.copy(SHIP.vel);
+      S.quat.setFromEuler(new THREE.Euler(0, SHIP.psi, 0, 'YXZ')); S.surf = { h: SHIP.deckY, vel: SHIP.vel, paved: true, kind: 'deck' };
+    }
+  } else {
+    const r = rwById(L.rw);
+    if (mode === 'appr') apprRw(r, L.end);
+    else if (T === 'glider') release(r, L.end);
+    else ground(r, L.end);
   }
+  if (T === 'glider') { S.gear = S.gearCmd = 1; S.thr = 0; S.eng = 0; }
+  if (T === 'heli') { S.flap = S.flapCmd = 0; }
   setThrottleUI(); updateButtons();
   camera.position.copy(S.pos).add(V3(0, 8, 0).add(V3(0, 0, 30).applyQuaternion(S.quat)));
 }
@@ -1487,13 +1727,13 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyF') flap(1);
   if (e.code === 'KeyV') flap(-1);
   if (e.code === 'KeyB') { S.sbCmd = S.sbCmd ? 0 : 1; updateButtons(); }
-  if (e.code === 'KeyH') { S.hookCmd = S.hookCmd ? 0 : 1; updateButtons(); }
+  if (e.code === 'KeyH' && AC.hasHook) { S.hookCmd = S.hookCmd ? 0 : 1; updateButtons(); }
   if (e.code === 'KeyK') launch();
   if (e.code === 'KeyM' || e.code === 'Escape') showMenu();
 });
 addEventListener('keyup', e => keys[e.code] = false);
-function toggleGear() { if (S.onGround) { toast('Yerdeyken takım toplanamaz'); return; } S.gearCmd = S.gearCmd ? 0 : 1; updateButtons(); }
-function flap(d) { S.flapCmd = clamp(S.flapCmd + d, 0, 2); updateButtons(); }
+function toggleGear() { if (AC.fixedGear || AC.type === 'heli') return; if (S.onGround) { toast('Yerdeyken takım toplanamaz'); return; } S.gearCmd = S.gearCmd ? 0 : 1; updateButtons(); }
+function flap(d) { if (AC.type === 'heli') return; S.flapCmd = clamp(S.flapCmd + d, 0, 2); updateButtons(); }
 function launch() {
   if (!S.cat || S.cat.phase !== 'hold') return;
   if (S.thr < 0.84) { toast('Önce tam gaz ver (en az %85)'); return; }
@@ -1548,7 +1788,7 @@ const CTL = {
   },
   ctlSb: () => {
     const out = !!S.sbCmd, ty = out ? 39 : 11;
-    return plate('HAVA FRENİ', `<polygon points="27,16 35,16 39,25 35,34 27,34 23,25" fill="#9aa1a8" stroke="#3a3f44"/><circle cx="31" cy="25" r="4" fill="#5f666c"/>
+    return plate(AC.type === 'glider' ? 'SPOYLER' : 'HAVA FRENİ', `<polygon points="27,16 35,16 39,25 35,34 27,34 23,25" fill="#9aa1a8" stroke="#3a3f44"/><circle cx="31" cy="25" r="4" fill="#5f666c"/>
       <line x1="31" y1="25" x2="31" y2="${ty}" stroke="#e3e6e9" stroke-width="4.5" stroke-linecap="round"/><circle cx="31" cy="${ty}" r="3.4" fill="#f4f4f4" stroke="#777"/>
       <text x="44" y="12">KAPALI</text><text x="44" y="44">AÇIK</text>` + lamp(75, 27, 4.5, '#ffbf2a', S.sb > 0.5));
   },
@@ -1571,9 +1811,10 @@ const CTL = {
 };
 let ctlSig = '';
 function renderControls(force) {
-  const sig = [S.gearCmd, S.gear > 0.98 ? 2 : S.gear > 0.02 ? 1 : 0, S.flapCmd, Math.round(S.flap * 8), S.sbCmd, S.sb > 0.5, S.hookCmd, S.hook > 0.9 ? 2 : S.hook > 0.05 ? 1 : 0, S.brake || touchBrake, S.parkBrake, !!(S.cat && S.cat.phase === 'hold')].join();
+  const sig = [planeId, S.gearCmd, S.gear > 0.98 ? 2 : S.gear > 0.02 ? 1 : 0, S.flapCmd, Math.round(S.flap * 8), S.sbCmd, S.sb > 0.5, S.hookCmd, S.hook > 0.9 ? 2 : S.hook > 0.05 ? 1 : 0, S.brake || touchBrake, S.parkBrake, !!(S.cat && S.cat.phase === 'hold')].join();
   if (!force && sig === ctlSig) return; ctlSig = sig;
   for (const [id, f] of Object.entries(CTL)) $(id).innerHTML = f();
+  const cl = (PLANES[planeId] || {}).ctl || ALLCTL; for (const id of ALLCTL) $(id).style.display = cl.includes(id) ? '' : 'none';
   $('ctlCat').querySelector('svg').setAttribute('viewBox', '0 0 178 50');
   $('ctlCat').style.display = S.cat && S.cat.phase === 'hold' ? 'block' : 'none';
 }
@@ -1582,31 +1823,42 @@ function updateButtons() { renderControls(true); }
 const thrEl = $('throttle');
 let thrSig = '';
 function thrGrip(kind, x, y) {
-  if (kind === 'atmaca') // eğitim jeti: T kollu yuvarlak topuz
+  if (kind === 'trainer')
     return `<rect x="${x - 2.5}" y="${y}" width="5" height="18" fill="#bfc4c9"/>
       <ellipse cx="${x}" cy="${y}" rx="15" ry="7.5" fill="url(#gAtm)" stroke="#2a2e32"/><ellipse cx="${x - 4}" cy="${y - 2.5}" rx="6" ry="2" fill="#fff" opacity=".45"/>
       <rect x="${x - 11}" y="${y + 6}" width="22" height="3" rx="1.5" fill="#8c9298"/>`;
-  const one = (cx, w) => `<rect x="${cx - 2.5}" y="${y + 8}" width="5" height="16" fill="#9aa1a8"/>
-      <path d="M${cx - w / 2} ${y + 10} q0 -16 ${w * 0.18} -19 h${w * 0.64} q${w * 0.18} 3 ${w * 0.18} 19 z" fill="url(#gGrip)" stroke="#000"/>
+  if (kind === 'heli')
+    return `<line x1="${x - 20}" y1="${y + 12}" x2="${x + 4}" y2="${y + 1}" stroke="#9aa1a8" stroke-width="5" stroke-linecap="round"/>
+      <rect x="${x - 6}" y="${y - 8}" width="28" height="15" rx="6" fill="url(#gGrip)" stroke="#000"/>
+      <rect x="${x + 1}" y="${y - 8}" width="2.5" height="15" fill="#4a4f54"/><rect x="${x + 7}" y="${y - 8}" width="2.5" height="15" fill="#4a4f54"/><rect x="${x + 13}" y="${y - 8}" width="2.5" height="15" fill="#4a4f54"/>
+      <circle cx="${x + 19}" cy="${y - 1}" r="2.3" fill="#c33"/>`;
+  const one = (cx, w, fill = 'url(#gGrip)') => `<rect x="${cx - 2.5}" y="${y + 8}" width="5" height="16" fill="#9aa1a8"/>
+      <path d="M${cx - w / 2} ${y + 10} q0 -16 ${w * 0.18} -19 h${w * 0.64} q${w * 0.18} 3 ${w * 0.18} 19 z" fill="${fill}" stroke="#000"/>
       <rect x="${cx - w * 0.3}" y="${y - 6}" width="${w * 0.22}" height="4" rx="1" fill="#c33"/>
       <circle cx="${cx + w * 0.16}" cy="${y - 3}" r="2" fill="#666"/><rect x="${cx - w * 0.35}" y="${y + 2}" width="${w * 0.7}" height="2" fill="#2b2f33"/>`;
-  return kind === 'kartal' ? one(x - 10, 18) + one(x + 10, 18) + `<rect x="${x - 10}" y="${y + 14}" width="20" height="3" fill="#777"/>` : one(x, 30);
+  if (kind === 'airliner') return one(x - 10, 17, 'url(#gAir)') + one(x + 10, 17, 'url(#gAir)') + `<rect x="${x - 14}" y="${y + 14}" width="28" height="3" fill="#8a9096"/><text x="${x - 9}" y="${y - 13}" style="font-size:5.5px">TO/GA</text>`;
+  return kind === 'twin' ? one(x - 10, 18) + one(x + 10, 18) + `<rect x="${x - 10}" y="${y + 14}" width="20" height="3" fill="#777"/>` : one(x, 30);
 }
 function setThrottleUI() {
-  const H = thrEl.clientHeight || 220, ab = AC.ab > AC.mil, kind = planeId;
+  const kind = (PLANES[planeId] || {}).thr || 'single', show = kind !== 'none', ab = AC.ab > AC.mil;
+  thrEl.style.display = $('throttleLbl').style.display = show ? '' : 'none';
+  $('throttleLbl').firstChild.textContent = kind === 'heli' ? 'KOLEKTİF ' : 'GAZ ';
   $('thrPct').textContent = Math.round(S.thr * 100) + '%' + (ab && S.thr > 0.87 ? ' · AB' : '');
+  if (!show) return;
+  const H = thrEl.clientHeight || 220;
   const sig = [H, kind, S.thr.toFixed(3)].join(); if (sig === thrSig) return; thrSig = sig;
-  const top = 26, bot = H - 22, Y = t => bot - t * (bot - top), y = Y(S.thr), cx = 40;
-  const ticks = (ab ? [[0, 'RÖL'], [0.85, 'MAKS'], [1, 'AB']] : [[0, 'RÖL'], [0.5, '%50'], [1, 'MAKS']]);
+  const top = 26, bot = H - 22, Y = t => bot - t * (bot - top), y = Y(S.thr), cx = 40, twin = kind === 'twin' || kind === 'airliner';
+  const ticks = kind === 'heli' ? [[0, 'MİN'], [0.5, '%50'], [1, 'MAKS']] : ab ? [[0, 'RÖL'], [0.85, 'MAKS'], [1, 'AB']] : [[0, 'RÖL'], [0.5, '%50'], [1, 'MAKS']];
   thrEl.innerHTML = `<svg viewBox="0 0 70 ${H}">
     <defs><linearGradient id="gPl" x1="0" x2="1"><stop offset="0" stop-color="#3d4349"/><stop offset=".5" stop-color="#2d3237"/><stop offset="1" stop-color="#22262a"/></linearGradient>
     <linearGradient id="gGrip" x1="0" x2="1"><stop offset="0" stop-color="#3a3d40"/><stop offset=".4" stop-color="#1c1e20"/><stop offset="1" stop-color="#0c0d0e"/></linearGradient>
+    <linearGradient id="gAir" x1="0" x2="1"><stop offset="0" stop-color="#eef0f2"/><stop offset="1" stop-color="#8d949a"/></linearGradient>
     <radialGradient id="gAtm" cx=".35" cy=".35"><stop offset="0" stop-color="#f5f5f2"/><stop offset="1" stop-color="#9da3a8"/></radialGradient></defs>
     <rect x="1" y="1" width="68" height="${H - 2}" rx="9" fill="url(#gPl)" stroke="#5d646c"/>
     ${[[6, 6], [64, 6], [6, H - 6], [64, H - 6]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="2" fill="#9ea4aa"/><line x1="${a - 1.3}" y1="${b}" x2="${a + 1.3}" y2="${b}" stroke="#333" stroke-width=".7"/>`).join('')}
-    ${ab ? `<rect x="${kind === 'kartal' ? 22 : 33}" y="${top - 4}" width="${kind === 'kartal' ? 36 : 14}" height="${Y(0.87) - top + 4}" rx="3" fill="#ff6a2a" opacity=".28"/>
+    ${ab ? `<rect x="${twin ? 22 : 33}" y="${top - 4}" width="${twin ? 36 : 14}" height="${Y(0.87) - top + 4}" rx="3" fill="#ff6a2a" opacity=".28"/>
       <line x1="18" y1="${Y(0.87)}" x2="66" y2="${Y(0.87)}" stroke="#ffb070" stroke-width="1.6" stroke-dasharray="3 2"/>` : ''}
-    ${(kind === 'kartal' ? [30, 50] : [40]).map(x => `<rect x="${x - 3.5}" y="${top - 4}" width="7" height="${bot - top + 8}" rx="3.5" fill="#0b0d0f" stroke="#4d545b"/>`).join('')}
+    ${(twin ? [30, 50] : [40]).map(x => `<rect x="${x - 3.5}" y="${top - 4}" width="7" height="${bot - top + 8}" rx="3.5" fill="#0b0d0f" stroke="#4d545b"/>`).join('')}
     ${Array.from({ length: 11 }, (_, k) => `<line x1="14" y1="${Y(k / 10)}" x2="${k % 5 ? 18 : 21}" y2="${Y(k / 10)}" stroke="#9aa1a8"/>`).join('')}
     ${ticks.map(([t, l]) => `<text x="3" y="${Y(t) + 2.5}" style="font-size:6px">${l}</text>`).join('')}
     ${thrGrip(kind, cx, y)}
@@ -1741,16 +1993,58 @@ function showCard(id) {
 function hideOverlay() { $('overlay').style.display = 'none'; }
 function showMenu() { S.running = false; showCard('menuCard'); }
 let loading = null;
-function begin(id) {
+function begin(loc, mode) {
   if (!audio) startAudio(); else audio.ctx.resume();
-  spawn(id);
+  spawn(loc, mode);
   clouds.forEach(c => placeCloud(c, S.pos.x, S.pos.z, false));
   S.running = false;
   loading = { t0: performance.now() };
   showCard('loadCard');
 }
-document.querySelectorAll('[data-start]').forEach(b => b.addEventListener('click', () => begin(b.dataset.start)));
-$('retryBtn').addEventListener('click', () => begin(S.startId));
+$('retryBtn').addEventListener('click', () => begin(S.startId, S.startMode));
+// ---------- menü: Türkiye haritası ve başlangıç türü ----------
+let selLoc = (() => { try { const v = localStorage.getItem('du_loc'); return LOCS[v] ? v : 'ayt'; } catch (e) { return 'ayt'; } })(), selMode = 'ground';
+const MODES = {
+  airport: [['ground', '🛫', 'Pistte kalkış', 'Park freni açık, gaz ver'], ['appr', '🛬', 'Son yaklaşma', 'İnişe 11 km kala']],
+  ship: [['cat', '🚀', 'Katapult kalkışı', 'Tam gaz, sonra FIRLAT'], ['appr', '🛬', 'Gemiye yaklaşma', 'Kanca aşağı, tele takıl']],
+  mtn: [['air', '⛰', 'Havada başla', '2000 m, dağların üstünde']],
+};
+const locKind = id => id === 'ship' ? 'ship' : id === 'mtn' ? 'mtn' : 'airport';
+const TM = { lon0: 25.6, lon1: 45.0, lat0: 34.9, lat1: 42.6 };
+const gX = lon => (lon + 180) / 360 * 16384, gY = lat => (1 - Math.log(Math.tan(Math.PI / 4 + lat * D2R / 2)) / Math.PI) / 2 * 16384;
+function buildTmap() {
+  const c = $('tmapc'), X0 = gX(TM.lon0), X1 = gX(TM.lon1), Y0 = gY(TM.lat1), Y1 = gY(TM.lat0);
+  c.width = Math.round(X1 - X0); c.height = Math.round(Y1 - Y0);
+  const g = c.getContext('2d'); g.fillStyle = '#0c2238'; g.fillRect(0, 0, c.width, c.height);
+  for (let ty = Math.floor(Y0 / 256); ty <= Math.floor(Y1 / 256); ty++) for (let tx = Math.floor(X0 / 256); tx <= Math.floor(X1 / 256); tx++) {
+    const im = new Image();
+    im.onload = () => { g.drawImage(im, tx * 256 - X0, ty * 256 - Y0); g.fillStyle = 'rgba(6,16,30,0.22)'; g.fillRect(tx * 256 - X0, ty * 256 - Y0, 256, 256); };
+    im.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/6/${ty}/${tx}`;
+  }
+  $('tmap').insertAdjacentHTML('beforeend', Object.entries(LOCS).map(([k, L]) => {
+    const x = (gX(L.dlon ?? L.lon) - X0) / (X1 - X0) * 100, y = (gY(L.dlat ?? L.lat) - Y0) / (Y1 - Y0) * 100;
+    return `<button class="pin ${locKind(k)}" data-loc="${k}" style="left:${x}%;top:${y}%"><span class="dot">${L.icon || '✈'}</span><span class="lb ${L.lb}">${L.name.replace(' Havalimanı', '')}</span></button>`;
+  }).join(''));
+}
+function renderLocs() {
+  if (!$('tmap').querySelector('.pin')) return;
+  const L = LOCS[selLoc], T = (PLANES[planeId] || {}).type, noShip = selLoc === 'ship' && (T === 'glider' || planeId === 'yolcu');
+  document.querySelectorAll('.pin').forEach(p => p.classList.toggle('sel', p.dataset.loc === selLoc));
+  const modes = MODES[locKind(selLoc)].map(([m, ic, t, sub]) => {
+    if (T === 'glider' && m === 'ground') return [m, '🪂', 'Çekilip bırakılma', 'Pistin üstünde 1200 m'];
+    if (T === 'heli' && m === 'cat') return [m, '🚁', 'Güverteden kalkış', 'Helikopter pistinden'];
+    if (T === 'heli' && m === 'appr') return [m, '🛬', 'Yaklaşma', '250 m yükseklikte'];
+    return [m, ic, t, sub];
+  });
+  if (!modes.some(x => x[0] === selMode)) selMode = modes[0][0];
+  $('locInfo').innerHTML = `<b>${L.name}</b><span>${noShip ? '⚠️ Bu hava aracı gemide kullanılamaz, başka bir yer seç.' : L.sub}</span>`;
+  $('modes').innerHTML = modes.map(([m, ic, t, sub]) => `<button data-mode="${m}" class="${m === selMode ? 'sel' : ''}" ${noShip ? 'disabled' : ''}>${ic} ${t}<small>${sub}</small></button>`).join('');
+  $('goBtn').disabled = noShip;
+  try { localStorage.setItem('du_loc', selLoc); } catch (e) {}
+}
+$('tmap').addEventListener('click', e => { const b = e.target.closest('.pin'); if (b) { selLoc = b.dataset.loc; renderLocs(); } });
+$('modes').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b && !b.disabled) { selMode = b.dataset.mode; renderLocs(); } });
+$('goBtn').addEventListener('click', () => begin(selLoc, selMode));
 $('toMenuBtn').addEventListener('click', showMenu);
 let toastT = 0;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => t.style.opacity = 0, 3200); }
@@ -1784,6 +2078,11 @@ function drawMap(g, s, zoom, cyf) {
   const toP = w => { const [a, b] = w2tile(w.x, w.z, zoom); return [a * 256 - px, b * 256 - py]; };
   g.lineCap = 'round'; g.strokeStyle = '#ffffff'; g.lineWidth = 3.2 / sc;
   for (const rw of runways) { const a = toP(rw.A), b = toP(rw.B); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+  if (AC.type === 'glider') {
+    const mpp = tileM(zoom) * KS / 256, R = s / sc * 0.8 * mpp, i0 = Math.floor((S.pos.x - R) / TH_CELL), i1 = Math.floor((S.pos.x + R) / TH_CELL), j0 = Math.floor((S.pos.z - R) / TH_CELL), j1 = Math.floor((S.pos.z + R) / TH_CELL);
+    g.strokeStyle = '#ffa040'; g.fillStyle = 'rgba(255,160,64,0.28)'; g.lineWidth = 2 / sc;
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const t = thermal(i, j); if (!t) continue; const p = toP(t); g.beginPath(); g.arc(p[0], p[1], Math.max(3 / sc, t.r / mpp), 0, 7); g.fill(); g.stroke(); }
+  }
   g.restore();
   const scr = w => { const [dx, dy] = toP(w); return [ox + (dx * ch + dy * sh) * sc, oy + (-dx * sh + dy * ch) * sc]; };
   g.font = `bold ${Math.round(15 * sc)}px sans-serif`; g.textAlign = 'center'; g.lineWidth = 3 * sc; g.strokeStyle = 'rgba(0,0,0,0.8)';
@@ -1952,7 +2251,7 @@ function updateChips() {
   set('cAb', S.abl > 0.1);
   renderControls();
   const w = $('cWarn'), agl = S.pos.y - Math.max(0, surfaceAt(S.pos.x, S.pos.z).h);
-  const msg = !S.alive ? '' : S.stall && !S.onGround ? 'STALL' : (S.V > 150 && S.flap > 0.1) ? 'FLAP HIZ!' : (S.V > 155 && S.gear > 0.5) ? 'TAKIM HIZ!' : (!S.onGround && S.vel.y < -1 && agl / -S.vel.y < 7 && !(S.gear > 0.98 && S.flap > 1.5)) ? 'YÜKSEL!' : '';
+  const msg = !S.alive ? '' : S.stall && !S.onGround ? 'STALL' : (S.V > 150 && S.flap > 0.1) ? 'FLAP HIZ!' : (S.V > 155 && S.gear > 0.5) ? 'TAKIM HIZ!' : (AC.type !== 'heli' && !S.onGround && S.vel.y < -1 && agl / -S.vel.y < 7 && !(S.gear > 0.98 && S.flap > 1.5)) ? 'YÜKSEL!' : '';
   w.style.display = msg ? '' : 'none'; w.textContent = msg; w.className = 'chip bad';
 }
 function frame() {
@@ -1971,7 +2270,7 @@ function frame() {
     $('loadInfo').textContent = `Arazi ${r.built}/9 · uydu ${r.tex}/9 · ${tilesDone} karo indirildi`;
     if ((r.built === 9 && r.tex >= 9) || (r.built === 9 && waited > 20)) {
       loading = null; hideOverlay(); S.running = true; clock.getDelta();
-      toggleSettings(false); toast(S.cat ? 'Tam gaz ver, sonra FIRLAT (K)' : S.onGround ? 'Park freni açık: gaz verince bırakılır' : 'İyi uçuşlar!');
+      toggleSettings(false); toast(S.cat ? 'Tam gaz ver, sonra FIRLAT (K)' : AC.type === 'heli' ? (S.onGround ? 'Kolektifi yükselt: Shift ya da sağdaki kol' : 'Bırakınca helikopter kendini düzeltir') : AC.type === 'glider' ? 'Motor yok! Haritadaki turuncu halkalar termik: içinde daire çiz' : S.onGround ? 'Park freni açık: gaz verince bırakılır' : 'İyi uçuşlar!');
       updateButtons();
     }
   }
@@ -1980,7 +2279,7 @@ function frame() {
   plane.visible = S.alive;
   plane.position.copy(S.pos); plane.quaternion.copy(S.quat);
   const cockpit = camMode === 'cockpit' && S.alive;
-  CK.group.visible = cockpit;
+  CK.group.visible = cockpit && P.useCK;
   P.hideInCockpit.forEach(o => o.visible = !cockpit);
   const flick = Math.sin(performance.now() * 0.05) * 0.05;
   for (const f of P.flames) {
@@ -1988,11 +2287,12 @@ function frame() {
     f.scale.set(k, k, k * (0.25 + S.eng * 0.4 + S.abl * 1.1 + flick)); f.material.opacity = 0.12 + S.abl * 0.55;
   }
   for (const gp of P.gear) {
-    gp.visible = S.gear > 0.02;
+    gp.visible = !P.noGear && S.gear > 0.02;
     const a = (1 - S.gear) * Math.PI / 2;
     if (gp.userData.side === 0) gp.rotation.set(-a, 0, 0); else gp.rotation.set(0, 0, gp.userData.side * a);
   }
   P.hook.rotation.x = -S.hook * 0.55;
+  { const u = P.body && P.body.userData; if (u && u.rotor) { u.rotor.rotation.y += dt * 38 * S.eng; u.trotor.rotation.x += dt * 110 * S.eng; u.disc.material.opacity = 0.05 + 0.12 * S.eng; } }
   CK.stick.rotation.set(-input.pitch * 0.3, 0, -input.roll * 0.3);
   CK.throttle.position.z = 0.1 - S.thr * 0.16; if (CK.throttle2) CK.throttle2.position.z = CK.throttle.position.z;
   if (cockpit) {
@@ -2016,8 +2316,8 @@ function frame() {
     camera.fov = SET.fov + 8; camera.near = 0.03;
     mfdT -= dt; if (mfdT <= 0) { drawMFDs(); mfdT = 0.1; }
   } else {
-    const dist = SET.dist + S.V * 0.015;
-    const off = V3(Math.sin(look.yaw) * dist, SET.height + Math.sin(-look.pitch) * dist * 0.8, Math.cos(look.yaw) * dist);
+    const ck = (PLANES[planeId] || {}).camK || 1, dist = SET.dist * ck + S.V * 0.015;
+    const off = V3(Math.sin(look.yaw) * dist, SET.height * ck + Math.sin(-look.pitch) * dist * 0.8, Math.cos(look.yaw) * dist);
     camTarget.copy(off).applyQuaternion(S.quat).add(S.pos);
     if (!S.alive) camTarget.copy(S.pos).add(V3(60, 40, 60));
     camera.position.lerp(camTarget, 1 - Math.exp(-dt * 6));
@@ -2062,14 +2362,13 @@ function frame() {
 addEventListener('resize', () => { thrSig = ''; setThrottleUI(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); sizeHud(); });
 
 // açılış: menü arkasında Antalya üzerinde dolaşan görünüm
-spawn('appr'); S.running = false; S.alive = true;
+buildTmap(); applyPlane(planeId); spawn('ayt', 'appr'); S.running = false; S.alive = true;
 clouds.forEach(c => placeCloud(c, S.pos.x, S.pos.z, false));
-applyPlane(planeId);
 loadModel().catch(err => { console.error(err); toast('Uçak modeli yüklenemedi'); });
 frame();
 
 // test/hata ayıklama erişimi
-window.DU = { S, step, input, spawn, surfaceAt, terrainH, get runways() { return runways; }, get AIRPORTS() { return AIRPORTS; }, SHIP, AC, chunks, dem, nearReady, begin, bTiles, ll2w, updateBuildings, SET, cockpitTap, get region() { return region; }, CK };
+window.DU = { S, step, input, spawn, surfaceAt, terrainH, get runways() { return runways; }, get AIRPORTS() { return AIRPORTS; }, SHIP, AC, chunks, dem, nearReady, begin, bTiles, ll2w, updateBuildings, SET, cockpitTap, get region() { return region; }, CK, applyPlane, updraft, thermal, PLANES, renderLocs };
 </script>
 </body>
 </html>
