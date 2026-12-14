@@ -131,6 +131,10 @@
   .cbt { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 10px; border-radius: 11px; background: rgba(255,60,40,.1); border: 1.5px solid rgba(255,90,70,.35); font-weight: 700; font-size: 13px; cursor: pointer; }
   .cbt input { width: 18px; height: 18px; accent-color: #ff5a3d; } .cbt small { display: block; font-weight: 500; opacity: .65; font-size: 10.5px; }
   .cbt.off { opacity: .4; cursor: not-allowed; }
+  #stickBase .sa { position: absolute; color: rgba(255,255,255,.75); font-size: 13px; text-shadow: 0 1px 3px #000; }
+  #stickBase .l { left: 6px; top: 50%; transform: translateY(-50%); } #stickBase .r { right: 6px; top: 50%; transform: translateY(-50%); }
+  #stickBase .u { top: 4px; left: 50%; transform: translateX(-50%); } #stickBase .d { bottom: 4px; left: 50%; transform: translateX(-50%); }
+  #touchHint { position: fixed; left: 50%; top: 58%; transform: translateX(-50%); background: rgba(10,20,30,.72); color: #fff; padding: 9px 16px; border-radius: 14px; font-weight: 700; font-size: 14px; z-index: 6; pointer-events: none; display: none; text-align: center; max-width: 80vw; transition: opacity .6s; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -165,7 +169,8 @@
 </div>
 <div id="throttleLbl">GAZ <span id="thrPct">0%</span></div>
 <div id="throttle"></div>
-<div id="stickBase"><div id="stickKnob"></div></div>
+<div id="stickBase"><span class="sa l">◀</span><span class="sa r">▶</span><span class="sa u">▲</span><span class="sa d">▼</span><div id="stickKnob"></div></div>
+<div id="touchHint">☝️ Ekranda parmağını sürükle: sağa-sola yatır, aşağı çek burnu kaldır</div>
 <div id="toast"></div>
 <button id="fireBtn">ATEŞ</button>
 <div id="cbInfo"></div>
@@ -209,7 +214,7 @@
         <b>Planör:</b> motor yok · haritadaki turuncu halkalar termik (yükselen hava): içinde daire çizerek yüksel · B spoyler<br>
         <b>It dalaşı:</b> savaş jetlerinde havadayken Boşluk ya da X ateş eder · kırmızı çerçeveler düşmanları gösterir · isabette yakın çekim<br>
         <b>Diğer:</b> C kamera · M menü · fareyle sürükle: etrafa bak · sağ üstteki haritaya dokun: yakınlaştır<br>
-        <b>Dokunmatik:</b> sol tarafta parmakla yönlendir, sağdaki kol gaz, alttaki paneller sistemler<br>
+        <b>Dokunmatik:</b> ekranın herhangi bir yerinde parmağını sürükleyerek yön ver (sağa-sola yatış, yukarı-aşağı burun), ikinci parmakla etrafa bak, sağdaki kol gaz, alttaki paneller sistemler<br>
         <b>İniş:</b> takım aşağı, flap 2, 3° süzülüş (PAPI: 2 beyaz 2 kırmızı), dikey hız 3.5 m/s altında. Gemiye kanca ile in.
       </details>
     </div>
@@ -1897,7 +1902,7 @@ const cv = renderer.domElement;
 const taps = new Map();
 cv.addEventListener('pointerdown', e => {
   taps.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now() });
-  if (e.pointerType !== 'mouse' && e.clientX < innerWidth * 0.5 && touchStick.id === null) {
+  if (e.pointerType !== 'mouse' && touchStick.id === null) { // dokunmatik: ekranın her yerinden yön ver
     Object.assign(touchStick, { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 });
     stickBase.style.left = e.clientX + 'px'; stickBase.style.top = e.clientY + 'px'; stickBase.style.display = 'block'; stickKnob.style.transform = '';
   } else if (lookPtr.id === null) { Object.assign(lookPtr, { id: e.pointerId, x: e.clientX, y: e.clientY }); look.active = true; }
@@ -2530,6 +2535,7 @@ function frame() {
       loading = null; hideOverlay(); S.running = true; clock.getDelta();
       toggleSettings(false); toast(S.cat ? 'Tam gaz ver, sonra FIRLAT (K)' : AC.type === 'heli' ? (S.onGround ? 'Kolektifi yükselt: Shift ya da sağdaki kol' : 'Bırakınca helikopter kendini düzeltir') : AC.type === 'glider' ? 'Motor yok! Haritadaki turuncu halkalar termik: içinde daire çiz' : S.onGround ? 'Park freni açık: gaz verince bırakılır' : 'İyi uçuşlar!');
       updateButtons();
+      if (matchMedia('(pointer: coarse)').matches) { const th = $('touchHint'); th.style.display = 'block'; th.style.opacity = 1; setTimeout(() => th.style.opacity = 0, 5000); setTimeout(() => th.style.display = 'none', 5700); }
     }
   }
 
