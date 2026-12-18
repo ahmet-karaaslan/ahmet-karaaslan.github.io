@@ -172,6 +172,22 @@
   .pc-sec { font: 800 10px ui-monospace, Menlo, monospace; letter-spacing: .1em; color: #9fc3e6; margin: 10px 0 5px; }
   #pcImgWrap { display: none; margin-top: 10px; text-align: center; font-size: 12px; color: #9fc3e6; } #pcImgWrap img { width: 100%; border-radius: 12px; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
   @media (max-width: 520px) { .pc-stats { grid-template-columns: repeat(2, 1fr); } }
+  #tipBox { position: fixed; inset: 0; z-index: 16; display: none; }
+  #tipShade { position: absolute; inset: 0; background: rgba(3,8,14,.35); }
+  #tipRing { position: absolute; border: 3px solid #ffd36b; border-radius: 16px; box-shadow: 0 0 0 9999px rgba(3,8,14,.45), 0 0 18px 4px rgba(255,211,107,.6); transition: all .35s ease; pointer-events: none; animation: tipPulse 1.2s infinite alternate; }
+  #tipRing.reg { border-style: dashed; }
+  @keyframes tipPulse { to { box-shadow: 0 0 0 9999px rgba(3,8,14,.45), 0 0 30px 10px rgba(255,211,107,.85); } }
+  #tipHand { position: absolute; font-size: 34px; pointer-events: none; display: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
+  #tipHand.lr { animation: tipLR 1.4s ease-in-out infinite; } #tipHand.ud { animation: tipUD 1.4s ease-in-out infinite; } #tipHand.tap { animation: tipTap 1s ease-in-out infinite; }
+  @keyframes tipLR { 0%,100% { transform: translateX(-36px); } 50% { transform: translateX(36px); } }
+  @keyframes tipUD { 0%,100% { transform: translate(-30px,-10px); } 50% { transform: translate(30px,30px); } }
+  @keyframes tipTap { 0%,100% { transform: scale(1); } 50% { transform: scale(.8); } }
+  #tipCard { position: absolute; width: min(300px, calc(100% - 24px)); background: linear-gradient(150deg, #10283f, #18456f); color: #fff; border: 1px solid rgba(255,255,255,.22); border-radius: 18px; padding: 14px 15px 11px; box-shadow: 0 12px 34px rgba(0,0,0,.55); transition: left .35s ease, top .35s ease; }
+  #tipCard .ti { font-size: 30px; line-height: 1; } #tipCard h4 { margin: 6px 0 4px; font-size: 17px; } #tipCard p { margin: 0; font-size: 13.5px; line-height: 1.42; color: #dbe7f3; }
+  #tipCard .tf { display: flex; align-items: center; justify-content: space-between; margin-top: 11px; gap: 8px; }
+  #tipDots { display: flex; gap: 5px; } #tipDots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.3); } #tipDots i.on { background: #ffd36b; width: 16px; border-radius: 4px; }
+  #tipCard button { border: 0; border-radius: 10px; padding: 8px 14px; font-weight: 800; font-size: 13.5px; cursor: pointer; }
+  #tipNext { background: #ff6a3d; color: #fff; } #tipSkip { background: transparent; color: #9fc3e6; padding: 8px 6px !important; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -225,6 +241,9 @@
   <div class="pc-btns"><button id="pcShare">🖼️ Kartı kaydet / paylaş</button><button class="sec" id="pcClose">Kapat</button></div>
   <div id="pcImgWrap"><img id="pcImg" alt="Pilot kartı"><div>Resme basılı tutarak Fotoğraflar'a kaydedebilirsin</div></div>
 </div></div>
+<div id="tipBox"><div id="tipShade"></div><div id="tipRing"></div><div id="tipHand">👆</div>
+  <div id="tipCard"><div class="ti" id="tipIc"></div><h4 id="tipT"></h4><p id="tipD"></p>
+  <div class="tf"><div id="tipDots"></div><div><button id="tipSkip">Geç</button><button id="tipNext">İleri ›</button></div></div></div></div>
 <div id="setPanel">
   <h3>Ayarlar <button id="setClose">Tamam</button></h3>
   <div class="tg"><label class="sw"><input type="checkbox" id="sSnd"><i></i>🔊 Ses</label><label class="sw"><input type="checkbox" id="sVib"><i></i>📳 Titreşim</label></div>
@@ -235,7 +254,7 @@
   <label>Kamera uzaklığı <span id="vDist"></span></label><input type="range" id="sDist" min="7" max="60" step="1">
   <label>Kamera yüksekliği <span id="vHeight"></span></label><input type="range" id="sHeight" min="0" max="15" step="0.5">
   <label>Görüş açısı (FOV) <span id="vFov"></span></label><input type="range" id="sFov" min="40" max="90" step="1">
-  <button class="reset" id="setReset">Varsayılana dön</button>
+  <button class="reset" id="setReset">Varsayılana dön</button> <button class="reset" id="tipAgain">❓ Rehberi tekrar göster</button>
 </div>
 <canvas id="mini" width="300" height="300" title="Haritaya dokun: yakınlaştır/uzaklaştır"></canvas>
 <div id="attrib">Uydu: Esri, Maxar, Earthstar Geographics · Yükseklik: Mapzen / AWS Terrain Tiles · Pistler: OurAirports · Binalar: © OpenStreetMap katkıcıları, OpenFreeMap</div>
@@ -3093,7 +3112,8 @@ function frame() {
       toggleSettings(false); toast(S.cat ? 'Tam gaz ver, sonra FIRLAT (K)' : AC.type === 'heli' ? (S.onGround ? 'Kolektifi yükselt: Shift ya da sağdaki kol' : 'Bırakınca helikopter kendini düzeltir') : AC.type === 'glider' ? 'Motor yok! Haritadaki turuncu halkalar termik: içinde daire çiz' : S.onGround ? 'Park freni açık: gaz verince bırakılır' : 'İyi uçuşlar!');
       updateButtons();
       if (S.restored) { S.restored = false; setTimeout(() => toast('📂 Kayıtlı uçuş yüklendi · iyi uçuşlar!'), 50); }
-      if (matchMedia('(pointer: coarse)').matches) { const th = $('touchHint'); th.style.display = 'block'; th.style.opacity = 1; setTimeout(() => th.style.opacity = 0, 5000); setTimeout(() => th.style.display = 'none', 5700); }
+      setTimeout(flightTips, 400);
+      if (TIPS.flight && matchMedia('(pointer: coarse)').matches) { const th = $('touchHint'); th.style.display = 'block'; th.style.opacity = 1; setTimeout(() => th.style.opacity = 0, 5000); setTimeout(() => th.style.display = 'none', 5700); }
     }
   }
 
@@ -3324,14 +3344,101 @@ $('crashLoadBtn').addEventListener('click', loadFlight);
 $('saveNowBtn').addEventListener('click', () => { saveFlight(true); updateSaveBtns(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S.running) saveFlight(false); saveProf(); } });
 addEventListener('pagehide', () => { if (S.running) saveFlight(false); saveProf(); });
+// =====================================================================
+// İlk kullanım rehberi: kısa bilgi kartları, her biri yalnızca bir kez
+// =====================================================================
+const isVis = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+const TIPS = (() => { try { return JSON.parse(localStorage.getItem('du_tips') || '{}'); } catch (e) { return {}; } })();
+const tipDone = k => { TIPS[k] = 1; try { localStorage.setItem('du_tips', JSON.stringify(TIPS)); } catch (e) {} };
+let tour = null;
+function tipMenu() {
+  return [
+    { ic: '✈️', t: 'Hoş geldin, pilot!', d: 'Türkiye\'nin gerçek uydu görüntüsü ve gerçek dağları üzerinde uçacaksın. Kısa bir turla nasıl oynandığını gösterelim.' },
+    { el: '#planeSel', ic: '🛩️', t: 'Hava aracını seç', d: 'Savaş jeti, yolcu uçağı, planör ya da helikopter. Her birinin hızı ve çevikliği farklı.' },
+    { el: '#tmap', ic: '📍', t: 'Nereden başlayacağını seç', d: 'Haritadan bir havalimanı, dağ ya da uçak gemisi seç. Altından pistten kalkış, yaklaşma ya da havada başlama seçebilirsin.' },
+    { el: '#cbtLbl', ic: '⚔️', t: 'İt dalaşı', d: 'Savaş jetlerinde düşman uçaklarını açıp kapatabilirsin. Makineli tüfek ve lazer güdümlü füzen var.' },
+    { el: '#profBtn', ic: '🎖️', t: 'Pilot kartın', d: 'Adını ve avatarını seç. Uçtukça, indikçe ve düşman düşürdükçe rütben yükselir, rozet kazanırsın.' },
+    { el: '#goBtn', ic: '🚀', t: 'Hazırsın!', d: 'UÇUŞA BAŞLA\'ya bas. Uçuşun kendiliğinden kaydedilir; menüden kaldığın yerden devam edebilirsin.' },
+  ];
+}
+function tipFlight() {
+  const heli = AC.type === 'heli', glider = AC.type === 'glider', armed = combatOn && ARMED(planeId), L = [];
+  L.push({ reg: 'left', hand: 'ud', ic: '🕹️', t: 'Yön çubuğu', d: heli ? 'Ekranın solunda parmağını sürükle: helikopter o yöne eğilip ilerler. Bırakınca kendini düzeltir.' : 'Ekranın solunda parmağını sürükle: sağa-sola uçağı yatırır, aşağı çekince burun kalkar. Bırakınca kanatlar düzelir.' });
+  L.push({ reg: 'right', hand: 'lr', ic: heli ? '🚁' : '🦶', t: heli ? 'Kuyruk rotoru' : 'Dümen', d: heli ? 'Ekranın sağında sağa-sola sürükle: helikopter yerinde sağa-sola döner.' : 'Ekranın sağında sağa-sola sürükle: burnu yana çevirir. Yerde uçağı pistte yönlendirir.' });
+  if (!glider) L.push({ el: '#throttle', hand: 'tap', ic: heli ? '⬆️' : '⛽', t: heli ? 'Kolektif' : 'Gaz kolu', d: heli ? 'Yukarı iterek yükselirsin, aşağı çekerek alçalırsın. Yaklaşık yarıda havada asılı kalırsın.' : 'Yukarı it: hızlan. Aşağı çek: yavaşla. Savaş jetlerinde en üst kısım art yakıcı.' });
+  if (document.querySelector('#btns .plate') && isVis($('btns'))) L.push({ el: '#btns', ic: '🎛️', t: 'Sistem panelleri', d: heli ? 'Helikopterde panel yok; inmek için yavaşça kolektifi indir, yere dik ve yavaş değ.' : 'İniş takımı, flap, hava freni ve fren. İnmeden önce takımı indir ve flap aç; uyarı sesleri seni uyarır.' });
+  if (armed && !TIPS.combat) {
+    L.push({ el: '#fireBtn', hand: 'tap', ic: '🔫', t: 'Makineli tüfek', d: 'Basılı tut. Kırmızı çerçeveler düşmanları, ekran kenarındaki oklar yönlerini gösterir.' });
+    L.push({ el: '#mslBtn', hand: 'tap', ic: '🎯', t: 'Lazer güdümlü füze', d: 'Burnunu düşmana çevir; sarı LAZER KİLİT çıkınca bas. Füze hedefi lazerle takip eder.' });
+  }
+  L.push({ el: '#topR', ic: '⏸️', t: 'Menü ve ayarlar', d: '☰ oyunu durdurur ve kaydeder. ⚙️ ses, titreşim, kolay kumanda ve kamera ayarları. 🎥 kokpit görünümü.' });
+  return L;
+}
+function placeTip() {
+  const st = tour.steps[tour.i], W = innerWidth, H = innerHeight, ring = $('tipRing'), card = $('tipCard'), hand = $('tipHand');
+  let r = null;
+  if (st.el) { const e = document.querySelector(st.el); if (e && isVis(e)) { const b = e.getBoundingClientRect(); if (b.width) r = { x: b.left - 6, y: b.top - 6, w: b.width + 12, h: b.height + 12 }; } }
+  if (st.reg === 'left') r = { x: 10, y: H * 0.22, w: W * 0.52 - 20, h: H * 0.5 };
+  if (st.reg === 'right') r = { x: W * 0.56, y: H * 0.22, w: W * 0.3, h: H * 0.5 };
+  ring.className = st.reg ? 'reg' : '';
+  if (r) Object.assign(ring.style, { display: 'block', left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
+  else ring.style.display = 'none';
+  $('tipShade').style.display = r ? 'none' : 'block';
+  hand.className = st.hand || ''; hand.style.display = st.hand && r ? 'block' : 'none';
+  if (r) { hand.style.left = (r.x + r.w / 2 - 17) + 'px'; hand.style.top = (r.y + r.h / 2 - 17) + 'px'; }
+  const cw = card.offsetWidth, ch = card.offsetHeight; let x, y;
+  if (!r) { x = (W - cw) / 2; y = (H - ch) / 2; }
+  else {
+    const cx = r.x + r.w / 2;
+    if (r.w > W * 0.6) { x = (W - cw) / 2; y = r.y + r.h / 2 < H / 2 ? Math.min(H - ch - 8, r.y + r.h + 10) : Math.max(8, r.y - ch - 10); }
+    else { x = cx < W / 2 ? Math.min(W - cw - 10, r.x + r.w + 14) : Math.max(10, r.x - cw - 14); y = clamp(r.y + r.h / 2 - ch / 2, 8, H - ch - 8); }
+  }
+  card.style.left = clamp(x, 8, Math.max(8, W - cw - 8)) + 'px'; card.style.top = clamp(y, 8, Math.max(8, H - ch - 8)) + 'px';
+}
+function showTip() {
+  const st = tour.steps[tour.i];
+  $('tipIc').textContent = st.ic; $('tipT').textContent = st.t; $('tipD').textContent = st.d;
+  $('tipDots').innerHTML = tour.steps.map((_, k) => `<i class="${k === tour.i ? 'on' : ''}"></i>`).join('');
+  $('tipNext').textContent = tour.i === tour.steps.length - 1 ? 'Anladım ✓' : 'İleri ›';
+  $('tipSkip').style.display = tour.i === tour.steps.length - 1 ? 'none' : '';
+  $('tipBox').style.display = 'block';
+  const e = st.el && document.querySelector(st.el);
+  if (e && isVis(e)) { const b = e.getBoundingClientRect(); if (b.top < 0 || b.bottom > innerHeight) e.scrollIntoView({ block: 'center' }); }
+  requestAnimationFrame(() => requestAnimationFrame(placeTip));
+}
+function startTour(key, steps, onEnd) {
+  if (TIPS[key] || tour || !steps.length) return false;
+  tour = { key, steps, i: 0, onEnd }; showTip(); return true;
+}
+function endTour() {
+  if (!tour) return; const t = tour; tour = null; $('tipBox').style.display = 'none';
+  tipDone(t.key); if (t.key === 'flight' && combatOn && ARMED(planeId)) tipDone('combat');
+  if (t.onEnd) t.onEnd();
+}
+$('tipNext').addEventListener('click', () => { if (!tour) return; if (++tour.i >= tour.steps.length) endTour(); else showTip(); });
+$('tipSkip').addEventListener('click', endTour);
+$('tipBox').addEventListener('pointerdown', e => e.stopPropagation());
+addEventListener('resize', () => { if (tour) placeTip(); });
+// uçuş rehberi: ilk uçuşta (ve ilk it dalaşında) oyun durur, kartlar bitince devam eder
+function flightTips() {
+  let key = !TIPS.flight ? 'flight' : (combatOn && ARMED(planeId) && !TIPS.combat ? 'combat' : null);
+  if (!key) return;
+  let steps = tipFlight(); if (key === 'combat') steps = steps.filter(x => x.el === '#fireBtn' || x.el === '#mslBtn');
+  if (!steps.length) return;
+  S.running = false; resetSticks();
+  startTour(key, steps, () => { if (S.alive && flightOn && $('overlay').style.display === 'none' && $('setPanel').style.display !== 'block') { S.running = true; clock.getDelta(); } });
+}
+$('tipAgain').addEventListener('click', () => { for (const k of Object.keys(TIPS)) delete TIPS[k]; try { localStorage.removeItem('du_tips'); } catch (e) {} toggleSettings(false); toast('Rehber kartları yeniden gösterilecek'); if ($('overlay').style.display !== 'none' && $('menuCard').style.display === 'block') setTimeout(() => startTour('menu', tipMenu()), 300); });
 renderProfBtn(); updateSaveBtns();
 buildTmap(); applyPlane(planeId); spawn('ayt', 'appr'); S.running = false; S.alive = true;
 clouds.forEach(c => placeCloud(c, S.pos.x, S.pos.z, false));
 loadModel().catch(err => { console.error(err); toast('Uçak modeli yüklenemedi'); });
 frame();
 
+// ilk açılışta menü rehberi
+setTimeout(() => { if (!TIPS.menu && $('overlay').style.display !== 'none' && $('menuCard').style.display !== 'none' && $('planeSel')) startTour('menu', tipMenu()); }, 700);
 // test/hata ayıklama erişimi
-window.DU = { S, step, input, spawn, surfaceAt, terrainH, get runways() { return runways; }, get AIRPORTS() { return AIRPORTS; }, SHIP, AC, chunks, dem, nearReady, begin, bTiles, ll2w, updateBuildings, SET, cockpitTap, get region() { return region; }, CK, CB, look, PROF, saveFlight, loadFlight, readSave, drawCard, openProf, profEvent, fireMissile, lockUpdate, missileUpdate, warnFrame, pedal, resumeFlight, toggleSettings, showMenu, WARN, input, get camMode() { return camMode; }, toggleCam, combatUpdate, combatReset, applyPlane, updraft, thermal, PLANES, renderLocs };
+window.DU = { TIPS, startTour, flightTips, S, step, input, spawn, surfaceAt, terrainH, get runways() { return runways; }, get AIRPORTS() { return AIRPORTS; }, SHIP, AC, chunks, dem, nearReady, begin, bTiles, ll2w, updateBuildings, SET, cockpitTap, get region() { return region; }, CK, CB, look, PROF, saveFlight, loadFlight, readSave, drawCard, openProf, profEvent, fireMissile, lockUpdate, missileUpdate, warnFrame, pedal, resumeFlight, toggleSettings, showMenu, WARN, input, get camMode() { return camMode; }, toggleCam, combatUpdate, combatReset, applyPlane, updraft, thermal, PLANES, renderLocs };
 </script>
 </body>
 </html>
