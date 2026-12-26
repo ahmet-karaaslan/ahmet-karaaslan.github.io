@@ -188,6 +188,12 @@
   #tipDots { display: flex; gap: 5px; } #tipDots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.3); } #tipDots i.on { background: #ffd36b; width: 16px; border-radius: 4px; }
   #tipCard button { border: 0; border-radius: 10px; padding: 8px 14px; font-weight: 800; font-size: 13.5px; cursor: pointer; }
   #tipNext { background: #ff6a3d; color: #fff; } #tipSkip { background: transparent; color: #9fc3e6; padding: 8px 6px !important; }
+  .envrow { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .envg { display: flex; gap: 3px; background: rgba(127,127,127,.14); border-radius: 11px; padding: 3px; flex: 1 1 auto; }
+  .envg button { flex: 1; border: 0; border-radius: 8px; padding: 6px 4px; font-weight: 700; font-size: 11.5px; background: transparent; color: inherit; cursor: pointer; white-space: nowrap; }
+  .envg button.on { background: #ff6a3d; color: #fff; }
+  #setPanel .envg { margin: 4px 0 8px; }
+  #fpsBox { position: fixed; left: 8px; bottom: 24px; z-index: 6; font: 700 11px Menlo, monospace; color: #9f9; background: rgba(0,0,0,.5); padding: 2px 7px; border-radius: 6px; display: none; pointer-events: none; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -244,10 +250,13 @@
 <div id="tipBox"><div id="tipShade"></div><div id="tipRing"></div><div id="tipHand">👆</div>
   <div id="tipCard"><div class="ti" id="tipIc"></div><h4 id="tipT"></h4><p id="tipD"></p>
   <div class="tf"><div id="tipDots"></div><div><button id="tipSkip">Geç</button><button id="tipNext">İleri ›</button></div></div></div></div>
+<div id="fpsBox"></div>
 <div id="setPanel">
   <h3>Ayarlar <button id="setClose">Tamam</button></h3>
   <div class="tg"><label class="sw"><input type="checkbox" id="sSnd"><i></i>🔊 Ses</label><label class="sw"><input type="checkbox" id="sVib"><i></i>📳 Titreşim</label></div>
   <div class="tg"><label class="sw"><input type="checkbox" id="sVoice"><i></i>🗣️ Sesli uyarı</label><label class="sw"><input type="checkbox" id="sEasy"><i></i>🎯 Kolay kumanda</label></div>
+  <label>Grafik kalitesi <span id="vQ"></span></label><div class="envg" id="qSel"></div>
+  <div class="tg"><label class="sw"><input type="checkbox" id="sShake"><i></i>🫨 Kamera sarsıntısı</label><label class="sw"><input type="checkbox" id="sFps"><i></i>⏱️ FPS göster</label></div>
   <label>Ses seviyesi <span id="vVol"></span></label><input type="range" id="sVol" min="0" max="1" step="0.05">
   <label>Kumanda hassasiyeti <span id="vSens"></span></label><input type="range" id="sSens" min="0.2" max="1.5" step="0.05">
   <label>Kumanda yumuşaklığı <span id="vSmooth"></span></label><input type="range" id="sSmooth" min="0" max="1" step="0.05">
@@ -271,6 +280,7 @@
         <div class="tmap" id="tmap"><canvas id="tmapc"></canvas></div>
         <div class="locinfo" id="locInfo"></div>
         <div class="modes" id="modes"></div>
+        <div class="envrow"><div class="envg" id="todSel"></div><div class="envg" id="wxSel"></div></div>
         <label class="cbt" id="cbtLbl"><input type="checkbox" id="combatChk"><span>⚔️ Düşman uçakları (it dalaşı)<small id="cbtSub">Ateş: Boşluk / X ya da ATEŞ düğmesi · mermiler iz bırakır</small></span></label>
       </section>
     </div>
@@ -633,36 +643,59 @@ const maxAniso = (renderer.capabilities && renderer.capabilities.getMaxAnisotrop
 
 const scene = new THREE.Scene();
 const HORIZON = new THREE.Color(0xc6d6e4);
-scene.fog = new THREE.Fog(HORIZON, 5000, 26000);
+scene.fog = new THREE.FogExp2(HORIZON, 6.5e-5);
+// Hava perspektifi: pus mesafe ile artar, yükseldikçe hava incelir (üstel yükseklik sisi). Uzak karo kenarı her zaman gizlenir.
+THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n varying float vFogDepth; varying vec3 vFogWorld;\n#endif';
+THREE.ShaderChunk.fog_vertex = '#ifdef USE_FOG\n vFogDepth = - mvPosition.z; vFogWorld = cameraPosition + transpose(mat3(viewMatrix)) * mvPosition.xyz;\n#endif';
+THREE.ShaderChunk.fog_pars_fragment = '#ifdef USE_FOG\n uniform vec3 fogColor; varying float vFogDepth; varying vec3 vFogWorld;\n #ifdef FOG_EXP2\n uniform float fogDensity;\n #else\n uniform float fogNear; uniform float fogFar;\n #endif\n#endif';
+THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
+  #ifdef FOG_EXP2
+    float fDens = fogDensity;
+  #else
+    float fDens = 1.0 / fogFar;
+  #endif
+  float fH0 = max(cameraPosition.y, 0.0) / 2000.0, fH1 = max(vFogWorld.y, 0.0) / 2000.0, fDh = fH1 - fH0;
+  float fF = abs(fDh) > 0.001 ? (exp(-fH0) - exp(-fH1)) / fDh : exp(-fH0);
+  float fogFactor = 1.0 - exp(-fDens * length(vFogWorld - cameraPosition) * fF);
+  fogFactor = max(fogFactor, smoothstep(21000.0, 26000.0, vFogDepth));
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, fogFactor);
+#endif`;
 const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.03, 80000);
 const SUN_DIR = V3(-0.45, 0.72, 0.53).normalize();
 
 function makeSkyMat(groundColor) {
   return new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false,
-    uniforms: { zenith: { value: new THREE.Color(0x2f6cb8) }, horizon: { value: HORIZON }, ground: { value: new THREE.Color(groundColor) }, sunDir: { value: SUN_DIR } },
+    uniforms: { zenith: { value: new THREE.Color(0x2f6cb8) }, horizon: { value: HORIZON }, ground: { value: new THREE.Color(groundColor) }, sunDir: { value: SUN_DIR }, glow: { value: new THREE.Color(0xfff0d8) }, night: { value: 0 }, haze: { value: 1 } },
     vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); vec4 p = projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position = p.xyww; }`,
-    fragmentShader: `uniform vec3 zenith; uniform vec3 horizon; uniform vec3 ground; uniform vec3 sunDir; varying vec3 vD;
+    fragmentShader: `uniform vec3 zenith; uniform vec3 horizon; uniform vec3 ground; uniform vec3 sunDir; uniform vec3 glow; uniform float night; uniform float haze; varying vec3 vD;
       void main(){
-        vec3 d = normalize(vD); float h = d.y;
-        vec3 col = mix(horizon, zenith, pow(clamp(h, 0.0, 1.0), 0.5));
+        vec3 d = normalize(vD); float h = d.y; vec3 sd = normalize(sunDir);
+        vec3 col = mix(horizon, zenith, pow(clamp(h, 0.0, 1.0), 0.45));
+        col = mix(col, horizon * 1.06, exp(-abs(h) * 16.0) * 0.5);
+        // alçak güneş: ufukta güneş yönüne doğru turuncu saçılma (Rayleigh), etrafında hale (Mie)
+        float low = 1.0 - smoothstep(0.0, 0.5, sd.y);
+        float az = max(dot(normalize(d.xz + 1e-5), normalize(sd.xz + 1e-5)), 0.0);
+        col += glow * low * (1.0 - night) * pow(az, 3.0) * exp(-max(h, 0.0) * 4.5) * 0.6;
+        float s = max(dot(d, sd), 0.0);
+        col += glow * (pow(s, 8.0) * 0.22 * haze + pow(s, 64.0) * 0.45) * (1.0 - 0.6 * night);
+        col += mix(vec3(1.0, 0.94, 0.82), vec3(0.85, 0.9, 1.0), night) * pow(s, mix(1300.0, 2600.0, night)) * mix(8.0, 2.5, night);
+        if (night > 0.0 && h > 0.0) { vec3 q = floor(d * 360.0); float r = fract(sin(dot(q, vec3(12.9898, 78.233, 45.164))) * 43758.5453);
+          col += vec3(step(0.9972, r) * night * smoothstep(0.0, 0.2, h) * (0.45 + 0.55 * fract(r * 91.7))); }
         col = mix(col, ground, smoothstep(0.0, -0.12, h));
-        float s = max(dot(d, normalize(sunDir)), 0.0);
-        col += vec3(1.0, 0.93, 0.78) * (pow(s, 1200.0) * 8.0 + pow(s, 80.0) * 0.3 + pow(s, 6.0) * 0.1);
         gl_FragColor = vec4(col, 1.0);
         #include <colorspace_fragment>
       }`
   });
 }
-const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), makeSkyMat(0xc6d6e4));
+const skyMats = [makeSkyMat(0xc6d6e4), makeSkyMat(0x6f6a55)];
+const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), skyMats[0]);
 sky.frustumCulled = false; sky.renderOrder = -1; sky.scale.setScalar(1000);
 scene.add(sky);
-{
-  const envScene = new THREE.Scene();
-  envScene.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), makeSkyMat(0x6f6a55)));
-  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(envScene, 0.02).texture;
-}
-scene.add(new THREE.HemisphereLight(0xdfeaf7, 0x6e6a58, 1.9));
+const envScene = new THREE.Scene(), pmrem = new THREE.PMREMGenerator(renderer);
+envScene.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), skyMats[1]));
+scene.environment = pmrem.fromScene(envScene, 0.02).texture;
+const hemi = new THREE.HemisphereLight(0xdfeaf7, 0x6e6a58, 1.9); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff3e0, 2.2);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
@@ -851,7 +884,7 @@ for (let n = 0; n < 18; n++) {
 }
 function placeCloud(c, px, pz, far) {
   const a = Math.random() * Math.PI * 2, r = far ? 18000 + Math.random() * 6000 : 2000 + Math.random() * 20000;
-  c.position.set(px + Math.cos(a) * r, 2600 + Math.random() * 900, pz + Math.sin(a) * r);
+  c.position.set(px + Math.cos(a) * r, ENV.cb + Math.random() * ENV.cbr, pz + Math.sin(a) * r);
 }
 
 // =====================================================================
@@ -1313,6 +1346,17 @@ const SKIN = (() => {
   for (let i = 0; i < 46; i++) { const w = 18 + Math.random() * 44, h = 14 + Math.random() * 34, px = Math.random() * (N - w), py = Math.random() * (N - h); x.strokeStyle = 'rgba(28,30,34,0.42)'; x.lineWidth = 1.5; x.strokeRect(px, py, w, h); x.fillStyle = 'rgba(40,40,44,0.35)'; for (const [qx, qy] of [[3, 3], [w - 5, 3], [3, h - 5], [w - 5, h - 5]]) x.fillRect(px + qx, py + qy, 2, 2); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; return t;
 })();
+const SKIN_N = (() => { // SKIN'in parlaklığından normal haritası: koyu çizgiler oyuk, perçinler kabarık
+  const src = SKIN.image, N = src.width, d = src.getContext('2d').getImageData(0, 0, N, N).data, h = new Float32Array(N * N);
+  for (let i = 0; i < N * N; i++) h[i] = (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 765;
+  const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), out = g.createImageData(N, N), o = out.data, k = 3.2;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const xl = h[y * N + ((x + N - 1) % N)], xr = h[y * N + ((x + 1) % N)], yu = h[((y + N - 1) % N) * N + x], yd = h[((y + 1) % N) * N + x];
+    let nx = (xl - xr) * k, ny = (yd - yu) * k, nz = 1; const l = Math.hypot(nx, ny, nz); const j = (y * N + x) * 4;
+    o[j] = (nx / l * 0.5 + 0.5) * 255; o[j + 1] = (ny / l * 0.5 + 0.5) * 255; o[j + 2] = (nz / l * 0.5 + 0.5) * 255; o[j + 3] = 255;
+  }
+  g.putImageData(out, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = maxAniso; return t;
+})();
 function boxUV(geo, k) {
   if (geo.userData.boxUV) return; geo.userData.boxUV = true;
   if (!geo.attributes.normal) geo.computeVertexNormals();
@@ -1336,6 +1380,7 @@ function realify(root, k = 1 / 9.6) {
       m = new THREE.MeshPhysicalMaterial({ color: m0.color.clone(), roughness: metal ? m0.roughness : clamp(m0.roughness * 0.9, 0.3, 0.6), metalness: metal ? m0.metalness : Math.min(m0.metalness, 0.3),
         envMapIntensity: 1.1, map: m0.map || (metal || dark || emis ? null : SKIN), clearcoat: metal || dark ? 0 : 0.5, clearcoatRoughness: 0.2, side: m0.side,
         emissive: m0.emissive ? m0.emissive.clone() : new THREE.Color(0), emissiveIntensity: m0.emissiveIntensity ?? 1, emissiveMap: m0.emissiveMap || null, normalMap: m0.normalMap || null, toneMapped: m0.toneMapped, name: m0.name });
+      if (m.map === SKIN && !m.normalMap) { m.normalMap = SKIN_N; m.normalScale.set(0.7, 0.7); }
       _skinM.set(m0, m);
     }
     if (m.map === SKIN) boxUV(o.geometry, k * o.getWorldScale(V3()).x / rs);
@@ -1679,7 +1724,7 @@ function heliStep(dt, rho) {
   const q = S.quat, v = S.vel;
   S.eng += ((0.55 + 0.45 * S.thr) - S.eng) * (1 - Math.exp(-dt / 1.2)); S.abl = 0;
   fwd.set(0, 0, -1).applyQuaternion(q); up.set(0, 1, 0).applyQuaternion(q); right.set(1, 0, 0).applyQuaternion(q);
-  const va = vAir.copy(v); va.y -= updraft(S.pos.x, S.pos.y, S.pos.z);
+  const va = vAir.copy(v); va.y -= updraft(S.pos.x, S.pos.y, S.pos.z); va.sub(WIND.cur);
   const Vs = va.length(); S.V = Vs; S.mach = Vs / 340; S.alpha = 0; S.beta = 0; S.stall = false;
   const g0 = surfaceAt(S.pos.x, S.pos.z), agl = S.pos.y - AC.gearH - Math.max(g0.h, 0), hs = Math.hypot(va.x, va.z);
   const T = S.thr * AC.tmax * AC.m * 9.81 * (rho / 1.225) * (1 + 0.22 * Math.exp(-Math.max(agl, 0) / 5)) * (1 + 0.1 * smooth(8, 25, hs)) / Math.max(up.y, 0.8); // eğilince kolektif desteği
@@ -1745,7 +1790,7 @@ function step(dt) {
   if (AC.type === 'heli') return heliStep(dt, rho);
   // eksenler ve hava açıları
   fwd.set(0, 0, -1).applyQuaternion(q); up.set(0, 1, 0).applyQuaternion(q); right.set(1, 0, 0).applyQuaternion(q);
-  const v = S.vel, va = vAir.copy(v); va.y -= updraft(S.pos.x, S.pos.y, S.pos.z);
+  const v = S.vel, va = vAir.copy(v); va.y -= updraft(S.pos.x, S.pos.y, S.pos.z); va.sub(WIND.cur);
   const Vs = va.length();
   const vf = va.dot(fwd), vu = va.dot(up), vr = va.dot(right);
   const alpha = Vs > 2 ? Math.atan2(-vu, Math.max(vf, 0.1)) : 0, beta = Vs > 2 ? Math.atan2(vr, Math.max(vf, 0.1)) : 0;
@@ -2002,12 +2047,12 @@ function launch() {
   if (S.thr < 0.84) { toast('Önce tam gaz ver (en az %85)'); return; }
   S.cat.phase = 'shot'; toast('Katapult!');
 }
-const SET_DEF = { sens: 0.6, smooth: 0.5, dist: 14, height: 3.5, fov: 60, snd: 1, vol: 0.8, vib: 1, voice: 1, easy: 1 };
+const SET_DEF = { sens: 0.6, smooth: 0.5, dist: 14, height: 3.5, fov: 60, snd: 1, vol: 0.8, vib: 1, voice: 1, easy: 1, tod: 'ogle', wx: 'acik', q: 'oto', shake: 1, fps: 0 };
 const SET = Object.assign({}, SET_DEF, (() => { try { return JSON.parse(localStorage.getItem('du_set') || '{}'); } catch (e) { return {}; } })());
 const SLIDERS = { sens: ['sSens', 'vSens', v => Math.round(v * 100) + '%'], smooth: ['sSmooth', 'vSmooth', v => Math.round(v * 100) + '%'], dist: ['sDist', 'vDist', v => v + ' m'], height: ['sHeight', 'vHeight', v => v + ' m'], fov: ['sFov', 'vFov', v => v + '°'], vol: ['sVol', 'vVol', v => Math.round(v * 100) + '%'] };
 function syncSettings() {
   for (const [k, [sid, vid, f]] of Object.entries(SLIDERS)) { $(sid).value = SET[k]; $(vid).textContent = f(SET[k]); }
-  $('sSnd').checked = !!SET.snd; $('sVib').checked = !!SET.vib; $('sVoice').checked = !!SET.voice; $('sEasy').checked = !!SET.easy; $('sVol').disabled = !SET.snd;
+  $('sSnd').checked = !!SET.snd; $('sVib').checked = !!SET.vib; $('sVoice').checked = !!SET.voice; $('sEasy').checked = !!SET.easy; $('sShake').checked = !!SET.shake; $('sFps').checked = !!SET.fps; $('sVol').disabled = !SET.snd;
   try { localStorage.setItem('du_set', JSON.stringify(SET)); } catch (e) {}
 }
 for (const [k, [sid]] of Object.entries(SLIDERS)) $(sid).addEventListener('input', e => { SET[k] = +e.target.value; syncSettings(); });
@@ -2096,7 +2141,9 @@ function renderControls(force) {
   $('ctlCat').querySelector('svg').setAttribute('viewBox', '0 0 178 50');
   $('ctlCat').style.display = S.cat && S.cat.phase === 'hold' ? 'block' : 'none';
 }
-function updateButtons() { renderControls(true); }
+function updateButtons() { renderControls(true); cfgFit(); }
+// boş kalan sistem şeridini gizle (helikopterde hiç düğme yok; yalnızca çerçeve kalıyordu)
+function cfgFit() { const c = $('cfg'); c.style.visibility = [...c.children].some(e => e.style.display !== 'none' && getComputedStyle(e).display !== 'none') ? '' : 'hidden'; }
 
 const thrEl = $('throttle');
 let thrSig = '';
@@ -2249,6 +2296,9 @@ function startAudio() {
     const wsrc = ctx.createBufferSource(); wsrc.buffer = noiseBuf(ctx, 2, (t, r) => r); wsrc.loop = true;
     const wf = ctx.createBiquadFilter(); wf.type = 'bandpass'; wf.frequency.value = 700; wf.Q.value = 0.6;
     const wind = ctx.createGain(); wind.gain.value = 0; wsrc.connect(wf); wf.connect(wind); wind.connect(master);
+    const rsrc = ctx.createBufferSource(); rsrc.buffer = noiseBuf(ctx, 2, (t, r) => r); rsrc.loop = true;
+    const rf = ctx.createBiquadFilter(); rf.type = 'highpass'; rf.frequency.value = 1600; const rain = ctx.createGain(); rain.gain.value = 0;
+    rsrc.connect(rf); rf.connect(rain); rain.connect(master); rsrc.start();
     // helikopter pal sesi (vop-vop)
     const hsrc = ctx.createBufferSource(); hsrc.buffer = buf; hsrc.loop = true;
     const hf = ctx.createBiquadFilter(); hf.type = 'lowpass'; hf.frequency.value = 220;
@@ -2270,7 +2320,7 @@ function startAudio() {
     const lockOsc = ctx.createOscillator(); lockOsc.type = 'sine'; lockOsc.frequency.value = 1000; const lockG = ctx.createGain(); lockG.gain.value = 0; lockOsc.connect(lockG); lockG.connect(warnBus);
     const mslBuf = noiseBuf(ctx, 1.6, (t, r) => r * Math.exp(-t * 1.6) * Math.min(1, t * 30) * 0.8);
     src.start(); whine.start(); wsrc.start(); hsrc.start(); lfo.start(); ssrc.start(); sl.start(); lockOsc.start();
-    audio = { ctx, master, filt, whine, gain, wind, wf, chop, lfo, lfoAmt, hf, gunBuf, boomBuf, gunGain, boomF, shake, slAmt, warnBus, lockOsc, lockG, mslBuf };
+    audio = { ctx, master, filt, whine, gain, wind, wf, rain, chop, lfo, lfoAmt, hf, gunBuf, boomBuf, gunGain, boomF, shake, slAmt, warnBus, lockOsc, lockG, mslBuf };
   } catch (e) {}
 }
 function gunSound() {
@@ -2367,7 +2417,8 @@ function updateAudio() {
   const ck = camMode === 'cockpit';
   const vol = on && T !== 'glider' ? (ck ? 0.3 : 0.2) * (0.35 + S.eng * 0.6 + S.abl * 0.5) * (T === 'heli' ? 0.5 : 1) : 0;
   audio.gain.gain.setTargetAtTime(vol, t, 0.15);
-  const wv = on ? Math.min(0.35, (S.V / 160) ** 2 * 0.25) * (T === 'glider' ? 1.8 : 1) * (ck ? 0.6 : 1) : 0;
+  const wv = on ? Math.min(0.42, (S.V / 160) ** 2 * 0.25 + WIND.gm * 0.012) * (T === 'glider' ? 1.8 : 1) * (ck ? 0.6 : 1) : 0;
+  audio.rain.gain.setTargetAtTime(on && RAIN.on ? (ck ? 0.11 : 0.06) * (0.6 + Math.min(S.V / 150, 1) * 0.6) : 0, t, 0.4);
   audio.wind.gain.setTargetAtTime(wv, t, 0.2); audio.wf.frequency.setTargetAtTime(400 + S.V * 4, t, 0.2);
   const hv = on && T === 'heli' ? 0.35 * (0.3 + S.eng * 0.7) : 0;
   audio.chop.gain.setTargetAtTime(hv * 0.5, t, 0.1); audio.lfoAmt.gain.setTargetAtTime(hv * 0.5, t, 0.1);
@@ -2437,7 +2488,7 @@ function resumeFlight() { if (!(S.alive && flightOn)) return; hideOverlay(); $('
 let loading = null;
 function begin(loc, mode) {
   if (!audio) startAudio(); else audio.ctx.resume();
-  flightOn = false; unlockSpeech(); autoT = 0;
+  flightOn = false; unlockSpeech(); autoT = 0; windReset();
   spawn(loc, mode); combatReset(); profEvent('flight');
   clouds.forEach(c => placeCloud(c, S.pos.x, S.pos.z, false));
   S.running = false;
@@ -2701,6 +2752,7 @@ function updateChips() {
   const w = $('cWarn'), agl = S.pos.y - Math.max(0, surfaceAt(S.pos.x, S.pos.z).h);
   const msg = !S.alive ? '' : S.stall && !S.onGround ? 'STALL' : (S.V > 150 && S.flap > 0.1) ? 'FLAP HIZ!' : (S.V > 155 && S.gear > 0.5) ? 'TAKIM HIZ!' : (AC.type !== 'heli' && !S.onGround && S.vel.y < -1 && agl / -S.vel.y < 7 && !(S.gear > 0.98 && S.flap > 1.5)) ? 'YÜKSEL!' : '';
   w.style.display = msg ? '' : 'none'; w.textContent = msg; w.className = 'chip bad';
+  if (w.style.display !== cfgFit.w) { cfgFit.w = w.style.display; cfgFit(); }
 }
 // =====================================================================
 // İt dalaşı: düşman uçakları, izli mermiler, isabet yakın çekimi
@@ -3173,6 +3225,7 @@ function frame() {
     camera.fov = SET.fov + clamp(S.V - 100, 0, 200) * 0.03; camera.near = 0.3;
   }
   if (CB.hitCam > 0 && CB.hitTarget) hitCamera(dt);
+  envFrame(dt);
   camera.updateProjectionMatrix();
 
   sky.position.copy(camera.position);
@@ -3182,7 +3235,7 @@ function frame() {
   shipGroup.userData.radar.rotation.y += dt * 2;
   shipGroup.visible = Math.hypot(SHIP.pos.x - camera.position.x, SHIP.pos.z - camera.position.z) < 80000;
   bT -= dt; if (bT <= 0) { updateBuildings(); bT = 0.4; }
-  miniT -= dt; if (miniT <= 0) { drawMap(mg, 300, MZ[mzi], 0.5); miniT = 0.15; }
+  miniT -= dt; if (miniT <= 0) { drawMap(mg, 300, MZ[mzi], 0.5); drawWind(mg); miniT = 0.15; }
   updatePapis(camera.position); updateMeatball(camera.position);
   for (const c of clouds) if (Math.hypot(c.position.x - S.pos.x, c.position.z - S.pos.z) > 26000) placeCloud(c, S.pos.x, S.pos.z, true);
   for (let i = debris.length - 1; i >= 0; i--) {
@@ -3203,7 +3256,7 @@ function frame() {
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
-addEventListener('resize', () => { thrSig = ''; setThrottleUI(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); sizeHud(); });
+addEventListener('resize', () => { applyQuality(qCur); thrSig = ''; setThrottleUI(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); sizeHud(); });
 
 // açılış: menü arkasında Antalya üzerinde dolaşan görünüm
 // =====================================================================
@@ -3429,6 +3482,276 @@ function flightTips() {
   startTour(key, steps, () => { if (S.alive && flightOn && $('overlay').style.display === 'none' && $('setPanel').style.display !== 'block') { S.running = true; clock.getDelta(); } });
 }
 $('tipAgain').addEventListener('click', () => { for (const k of Object.keys(TIPS)) delete TIPS[k]; try { localStorage.removeItem('du_tips'); } catch (e) {} toggleSettings(false); toast('Rehber kartları yeniden gösterilecek'); if ($('overlay').style.display !== 'none' && $('menuCard').style.display === 'block') setTimeout(() => startTour('menu', tipMenu()), 300); });
+// =====================================================================
+// Gün saati, hava durumu, rüzgâr/türbülans, parçacıklar, kamera sarsıntısı, kalite
+// =====================================================================
+const C = h => new THREE.Color(h);
+const sunAt = (el, az) => { el *= D2R; az *= D2R; return V3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).normalize(); };
+const TOD = {
+  sabah: { l: '🌅 Sabah', dir: sunAt(7, 100), zen: 0x3a68ab, hor: 0xf0cdb0, glow: 0xffa050, sun: 0xffc48a, si: 1.6, hs: 0xc6d2e6, hg: 0x5a5348, hi: 1.35, dens: 9e-5, night: 0, cl: [1, 0.87, 0.78] },
+  ogle: { l: '☀️ Öğle', dir: V3(-0.45, 0.72, 0.53).normalize(), zen: 0x2f6cb8, hor: 0xc6d6e4, glow: 0xfff0d8, sun: 0xfff3e0, si: 2.2, hs: 0xdfeaf7, hg: 0x6e6a58, hi: 1.9, dens: 6.5e-5, night: 0, cl: [1, 1, 1.02] },
+  aksam: { l: '🌇 Akşam', dir: sunAt(4, 262), zen: 0x2c4785, hor: 0xf2a06a, glow: 0xff6e28, sun: 0xff9550, si: 1.45, hs: 0xb4b2d4, hg: 0x483e36, hi: 1.1, dens: 1e-4, night: 0, cl: [1, 0.76, 0.64] },
+  gece: { l: '🌙 Gece', dir: sunAt(38, 150), zen: 0x03081a, hor: 0x18243c, glow: 0x5a6a98, sun: 0x9fb5e2, si: 0.45, hs: 0x44578a, hg: 0x14171c, hi: 0.6, dens: 5e-5, night: 1, cl: [0.13, 0.15, 0.21] },
+};
+const WX = {
+  acik: { l: '☀️ Açık', wind: 0, turb: 0.35 },
+  ruzgar: { l: '🌬️ Rüzgârlı', wind: 12, turb: 2.4 },
+  yagmur: { l: '🌧️ Yağmurlu', wind: 8, turb: 1.8, rain: 1 },
+};
+const ENV = { cb: 2600, cbr: 900, hor: C(0xc6d6e4), glowC: C(0xfff0d8), night: 0, rain: 0 };
+let envTex = scene.environment;
+function applyEnv() {
+  const T = TOD[SET.tod] || TOD.ogle, W = WX[SET.wx] || WX.acik, rain = !!W.rain;
+  SUN_DIR.copy(T.dir);
+  const grey = rain ? 0.72 : 0;
+  const zen = C(T.zen).lerp(C(T.night ? 0x0c0f16 : 0x5e6872), grey), hor = C(T.hor).lerp(C(T.night ? 0x1c222c : 0x8e979f), grey);
+  ENV.hor.copy(hor); ENV.glowC.copy(C(T.glow)).multiplyScalar(rain ? 0.3 : 1); ENV.night = T.night; ENV.rain = rain ? 1 : 0;
+  for (const m of skyMats) { m.uniforms.zenith.value.copy(zen); m.uniforms.glow.value.copy(ENV.glowC); m.uniforms.night.value = T.night; m.uniforms.haze.value = rain ? 0.4 : 1; }
+  skyMats[0].uniforms.ground.value.copy(hor); skyMats[1].uniforms.ground.value.copy(C(0x6f6a55).multiplyScalar(T.hi / 1.9));
+  HORIZON.copy(hor);
+  sun.color.copy(C(T.sun)); sun.intensity = T.si * (rain ? 0.35 : 1);
+  hemi.color.copy(C(T.hs)).lerp(C(0x9aa3ad), grey * 0.6); hemi.groundColor.copy(C(T.hg)); hemi.intensity = T.hi * (rain ? 0.85 : 1);
+  scene.fog.density = T.dens * (rain ? 3.2 : SET.wx === 'ruzgar' ? 0.8 : 1);
+  cloudMats.forEach((m, i) => { const b = [1.0, 0.9, 0.78][i] * (rain ? 0.62 : 1); m.color.setRGB(b * T.cl[0], b * T.cl[1], b * T.cl[2] * 1.02); m.opacity = rain ? 0.95 : 0.85; });
+  ENV.cb = rain ? 2500 : 2600; ENV.cbr = rain ? 600 : 900;
+  if (envTex) envTex.dispose(); envTex = scene.environment = pmrem.fromScene(envScene, 0.02).texture;
+  RAIN.on = false;
+}
+// rüzgâr ve türbülans (yumuşak, sinüs toplamı; düşük irtifada daha sert)
+const WIND = { base: V3(), cur: V3(), g: V3(), spd: 0, from: 0, t: 0, ph: [], gm: 0, turb: 0 };
+function windReset() {
+  const W = WX[SET.wx] || WX.acik, dir = Math.random() * Math.PI * 2;
+  WIND.spd = W.wind ? W.wind * (0.8 + Math.random() * 0.4) : 0; WIND.turb = W.turb;
+  WIND.base.set(Math.sin(dir) * WIND.spd, 0, -Math.cos(dir) * WIND.spd); WIND.from = (dir / D2R + 180) % 360;
+  WIND.ph = Array.from({ length: 9 }, () => Math.random() * 6.28); WIND.cur.set(0, 0, 0);
+}
+function windUpdate(dt) {
+  WIND.t += dt; const u = WIND.t + (S.pos.x + S.pos.z) * 0.0025, P = WIND.ph;
+  const agl = Math.max(0, S.pos.y - groundAt(S.pos.x, S.pos.z)), low = 1 - smooth(0, 1500, agl);
+  const nz = (a, b, c) => Math.sin(u * 0.53 + P[a]) * 0.5 + Math.sin(u * 1.7 + P[b]) * 0.32 + Math.sin(u * 4.1 + P[c]) * 0.18;
+  const amp = WIND.turb * (0.6 + 0.9 * low) * (S.onGround ? 0.25 : 1);
+  WIND.g.set(nz(0, 1, 2), nz(3, 4, 5) * 0.55, nz(6, 7, 8)).multiplyScalar(amp);
+  const grad = S.onGround ? 0.45 : 0.6 + 0.4 * smooth(0, 600, agl);
+  WIND.cur.copy(WIND.base).multiplyScalar(grad).add(WIND.g);
+  WIND.gm = WIND.g.length() + WIND.spd * 0.15;
+}
+function drawWind(g) {
+  if (WIND.spd < 1 || !flightOn) return;
+  const hd = Math.atan2(_wv.set(0, 0, -1).applyQuaternion(S.quat).x, -_wv.z), to = (WIND.from + 180) * D2R - hd;
+  g.save(); g.fillStyle = 'rgba(0,0,0,0.55)'; g.beginPath(); g.roundRect ? g.roundRect(92, 18, 116, 40, 14) : g.rect(92, 18, 116, 40); g.fill(); g.translate(113, 38); g.rotate(to);
+  g.fillStyle = '#7fd4ff'; g.beginPath(); g.moveTo(0, -15); g.lineTo(10, 8); g.lineTo(0, 2); g.lineTo(-10, 8); g.closePath(); g.fill(); g.restore();
+  g.fillStyle = '#fff'; g.font = 'bold 23px -apple-system, sans-serif'; g.fillText(Math.round(WIND.spd * KT) + ' kt', 130, 47);
+}
+const _wv = V3();
+// hafif parçacık sistemi (tek çizim): buhar izi, toz, su serpintisi
+const PART = (() => {
+  const N = 900, geo = new THREE.BufferGeometry(), A = (n, k) => new THREE.BufferAttribute(new Float32Array(n * k), k).setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('position', A(N, 3)); geo.setAttribute('pcol', A(N, 3)); geo.setAttribute('psz', A(N, 1)); geo.setAttribute('palpha', A(N, 1));
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: true,
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { map: { value: null }, uPx: { value: 500 } }]),
+    vertexShader: `attribute vec3 pcol; attribute float psz; attribute float palpha; varying vec3 vC; varying float vA; uniform float uPx;
+      #include <common>
+      #include <fog_pars_vertex>
+      #include <logdepthbuf_pars_vertex>
+      void main(){ vC = pcol; vA = palpha; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = palpha > 0.0 ? min(psz * uPx / max(-mvPosition.z, 0.5), 400.0) : 0.0; gl_Position = palpha > 0.0 ? projectionMatrix * mvPosition : vec4(2.0, 2.0, 2.0, 1.0);
+        #include <logdepthbuf_vertex>
+        #include <fog_vertex>
+      }`,
+    fragmentShader: `uniform sampler2D map; varying vec3 vC; varying float vA;
+      #include <common>
+      #include <fog_pars_fragment>
+      #include <logdepthbuf_pars_fragment>
+      void main(){
+        #include <logdepthbuf_fragment>
+        if (vA <= 0.0) discard; float a = texture2D(map, gl_PointCoord).a * vA; if (a < 0.01) discard;
+        gl_FragColor = vec4(vC, a);
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }` });
+  mat.uniforms.map.value = glowTex;
+  const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; pts.renderOrder = 3; scene.add(pts);
+  return { N, i: 0, geo, mat, vel: new Float32Array(N * 3), life: new Float32Array(N), max: new Float32Array(N), grow: new Float32Array(N), a0: new Float32Array(N), drag: new Float32Array(N), live: 0 };
+})();
+const _pc = new THREE.Color();
+function emit(p, v, color, size, grow, life, alpha, drag = 1.5) {
+  const P = PART, i = P.i = (P.i + 1) % P.N, g = P.geo.attributes;
+  g.position.setXYZ(i, p.x, p.y, p.z); _pc.set(color); g.pcol.setXYZ(i, _pc.r, _pc.g, _pc.b); g.psz.setX(i, size); g.palpha.setX(i, alpha);
+  P.vel[i * 3] = v.x; P.vel[i * 3 + 1] = v.y; P.vel[i * 3 + 2] = v.z; P.life[i] = P.max[i] = life; P.grow[i] = grow; P.a0[i] = alpha; P.drag[i] = drag; P.live = 1; g.pcol.needsUpdate = true;
+}
+function partUpdate(dt) {
+  const P = PART; if (!P.live) return; const g = P.geo.attributes, pos = g.position.array, sz = g.psz.array, al = g.palpha.array; let any = 0;
+  for (let i = 0; i < P.N; i++) {
+    if (P.life[i] <= 0) { if (al[i] !== 0) al[i] = 0; continue; }
+    any = 1; P.life[i] -= dt; const k = Math.exp(-dt * P.drag[i]);
+    P.vel[i * 3] *= k; P.vel[i * 3 + 1] *= k; P.vel[i * 3 + 2] *= k;
+    pos[i * 3] += (P.vel[i * 3] + WIND.cur.x * 0.5) * dt; pos[i * 3 + 1] += P.vel[i * 3 + 1] * dt; pos[i * 3 + 2] += (P.vel[i * 3 + 2] + WIND.cur.z * 0.5) * dt;
+    sz[i] += P.grow[i] * dt; const f = P.life[i] / P.max[i]; al[i] = P.life[i] > 0 ? P.a0[i] * Math.min(1, f * 1.6) * Math.min(1, (1 - f) * 12 + 0.25) : 0;
+  }
+  g.position.needsUpdate = g.psz.needsUpdate = g.palpha.needsUpdate = true; if (!any) P.live = 0;
+  P.mat.uniforms.uPx.value = renderer.getDrawingBufferSize(_v2).y / (2 * Math.tan(camera.fov * D2R / 2));
+}
+const _v2 = new THREE.Vector2();
+// yağmur: kameranın etrafında çizgi damlalar (kalite ayarına göre sayı)
+const RAIN = (() => {
+  const N = 1800, geo = new THREE.BufferGeometry(), pos = new Float32Array(N * 6);
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+  const mat = new THREE.LineBasicMaterial({ color: 0xb4bec8, transparent: true, opacity: 0.38, depthWrite: false });
+  const ls = new THREE.LineSegments(geo, mat); ls.frustumCulled = false; ls.visible = false; scene.add(ls);
+  const d = new Float32Array(N * 3); for (let i = 0; i < N * 3; i++) d[i] = (Math.random() - 0.5) * 80;
+  return { N, n: 1600, geo, pos, d, ls, mat, on: false };
+})();
+function rainUpdate(dt) {
+  const R = RAIN, cam = camera.position, on = !!ENV.rain && cam.y < ENV.cb + 300 && S.alive;
+  R.on = on; R.ls.visible = on; if (!on) return;
+  const fx = WIND.cur.x, fy = -11, fz = WIND.cur.z, B = 80, H = B / 2;
+  const sx = clamp((fx - S.vel.x) * 0.035, -4, 4), sy = clamp((fy - S.vel.y) * 0.035, -4, 4), sz = clamp((fz - S.vel.z) * 0.035, -4, 4);
+  const n = Math.min(R.n, R.N); R.geo.setDrawRange(0, n * 2);
+  for (let i = 0; i < n; i++) {
+    let x = R.d[i * 3] + fx * dt, y = R.d[i * 3 + 1] + fy * dt, z = R.d[i * 3 + 2] + fz * dt;
+    // kamera kutusu içinde sar (uçak hareket ettikçe damlalar yanından akar)
+    let rx = x - cam.x, ry = y - cam.y, rz = z - cam.z;
+    rx = ((rx + H) % B + B) % B - H; ry = ((ry + H) % B + B) % B - H; rz = ((rz + H) % B + B) % B - H;
+    x = cam.x + rx; y = cam.y + ry; z = cam.z + rz; R.d[i * 3] = x; R.d[i * 3 + 1] = y; R.d[i * 3 + 2] = z;
+    const j = i * 6; R.pos[j] = x; R.pos[j + 1] = y; R.pos[j + 2] = z; R.pos[j + 3] = x - sx; R.pos[j + 4] = y - sy; R.pos[j + 5] = z - sz;
+  }
+  R.geo.attributes.position.needsUpdate = true;
+}
+// güneş parlaması (ucuz "bloom"): kameradan güneşe bakınca parlayan halka
+const glare = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffffff, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, sizeAttenuation: false }));
+glare.scale.set(0.5, 0.5, 1); glare.renderOrder = 6; scene.add(glare);
+// kalite: piksel yoğunluğu, gölge, yağmur ve parçacık yoğunluğu; "oto" kare hızı düşükse kendini kısar
+const QL = { dusuk: { l: 'Düşük', pr: 1, sh: 0, rain: 500, part: 0.35 }, orta: { l: 'Orta', pr: 1.5, sh: 1024, rain: 1000, part: 0.7 }, yuksek: { l: 'Yüksek', pr: 2, sh: 2048, rain: 1700, part: 1 } };
+const QORDER = ['dusuk', 'orta', 'yuksek'];
+let qCur = SET.q !== 'oto' && QL[SET.q] ? SET.q : 'yuksek';
+function applyQuality(q) {
+  qCur = q; const c = QL[q];
+  renderer.setPixelRatio(Math.min(devicePixelRatio, c.pr)); renderer.setSize(innerWidth, innerHeight);
+  const want = c.sh > 0; if (sun.castShadow !== want) sun.castShadow = want;
+  if (want && sun.shadow.mapSize.x !== c.sh) { sun.shadow.mapSize.set(c.sh, c.sh); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+  RAIN.n = c.rain; renderEnvSel();
+}
+const FPS = { t: 0, n: 0, val: 60, low: 0, warm: 0 };
+function fpsFrame(dt) {
+  const now = performance.now(); FPS.t += FPS.last ? Math.min(1, (now - FPS.last) / 1000) : dt; FPS.last = now; FPS.n++;
+  if (FPS.t >= 2) {
+    FPS.val = FPS.n / FPS.t; FPS.t = 0; FPS.n = 0;
+    if (SET.fps) { const b = $('fpsBox'); b.style.display = 'block'; b.textContent = `${Math.round(FPS.val)} FPS · ${QL[qCur].l}${SET.q === 'oto' ? ' (oto)' : ''}`; }
+    if (SET.q === 'oto' && S.running && flightOn && FPS.warm > 6) {
+      FPS.low = FPS.val < 48 ? FPS.low + 1 : 0;
+      const i = QORDER.indexOf(qCur);
+      if (FPS.low >= 2 && i > 0) { FPS.low = 0; applyQuality(QORDER[i - 1]); toast(`Akıcılık için grafik kalitesi: ${QL[qCur].l}`); }
+    }
+  }
+  if (S.running && flightOn) FPS.warm += dt; else FPS.warm = 0;
+  if (!SET.fps) $('fpsBox').style.display = 'none';
+}
+// uçağa göre kanat ucu konumu (model kutusundan)
+let tipCache = null;
+function wingTips() {
+  if (tipCache && tipCache.id === planeId && tipCache.n === plane.children.length) return tipCache;
+  const p0 = plane.position.clone(), q0 = plane.quaternion.clone(); plane.position.set(0, 0, 0); plane.quaternion.identity(); plane.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(plane); plane.position.copy(p0); plane.quaternion.copy(q0); plane.updateMatrixWorld(true);
+  const hx = isFinite(b.max.x) ? Math.max(1.5, Math.min(b.max.x, -b.min.x) * 0.97) : 5;
+  return tipCache = { id: planeId, n: plane.children.length, hx, y: (b.min.y + b.max.y) * 0.5 * 0.4, z: (b.min.z + b.max.z) * 0.5 + 0.15 * (b.max.z - b.min.z) };
+}
+let envPrevG = true, dustT = 0, vapPrev = null;
+const _ea = V3(), _eb = V3(), _ec = V3(), _ev = V3();
+function envFrame(dt) {
+  const run = S.running && S.alive, ql = QL[qCur];
+  if (run) windUpdate(dt);
+  // ufuk/sis rengi: güneşe bakınca puslu turuncu, ters yöne bakınca serin
+  camera.getWorldDirection(_ev);
+  const low = 1 - smooth(0, 0.5, SUN_DIR.y), fl = Math.hypot(_ev.x, _ev.z) || 1, sl = Math.hypot(SUN_DIR.x, SUN_DIR.z) || 1;
+  const face = Math.max(0, (_ev.x * SUN_DIR.x + _ev.z * SUN_DIR.z) / (fl * sl));
+  HORIZON.copy(ENV.hor).lerp(ENV.glowC, face * face * low * 0.32 * (1 - ENV.night));
+  glare.position.copy(camera.position).addScaledVector(SUN_DIR, 20000);
+  const fs = _ev.dot(SUN_DIR); glare.material.opacity = Math.pow(Math.max(0, (fs - 0.55) / 0.45), 2) * (ENV.night ? 0.12 : 0.55) * (ENV.rain ? 0.15 : 1) * (SUN_DIR.y > -0.02 ? 1 : 0);
+  glare.material.color.copy(ENV.glowC).lerp(C(0xffffff), 0.5);
+  // kamera sarsıntısı
+  if (run && SET.shake && !(CB.hitCam > 0)) {
+    const rho = 1.225 * Math.exp(-S.pos.y / 8500), qb = 0.5 * rho * S.V * S.V; let A = 0;
+    A += clamp((qb - 15000) / 250000, 0, 1) * 0.006;
+    if (!S.onGround) A += WIND.g.length() * 0.0016;
+    if (S.onGround && S.V > 4) A += Math.min(S.V / 70, 1) * (S.surf && S.surf.paved ? 0.0018 : 0.007);
+    A += (S.abl || 0) * 0.003 + (S.stall ? 0.009 : 0) + (AC.type === 'heli' ? 0.0012 * S.eng : 0);
+    A *= camMode === 'cockpit' ? 1.3 : 1;
+    const T = performance.now() / 1000;
+    camera.rotateX((Math.sin(T * 37.1) * 0.55 + Math.sin(T * 23.3 + 1.3) * 0.45) * A);
+    camera.rotateY((Math.sin(T * 31.7 + 2.1) * 0.5 + Math.sin(T * 19.9) * 0.5) * A * 0.7);
+    camera.rotateZ(Math.sin(T * 27.3 + 0.7) * A * 0.5);
+  }
+  // parçacık efektleri
+  if (run && ql.part > 0) {
+    const up = _ea.set(0, 1, 0).applyQuaternion(S.quat), rt = _eb.set(1, 0, 0).applyQuaternion(S.quat);
+    // inişte teker tozu / lastik dumanı / su serpintisi
+    if (S.onGround && !envPrevG && S.time > 1 && AC.type !== 'heli') {
+      const kind = S.surf && S.surf.kind, col = kind === 'water' ? 0xf2f7fa : S.surf && S.surf.paved ? 0xdedede : 0xb39d78, w = wingTips().hx * 0.22;
+      for (const sd of [-1, 1]) for (let k = 0; k < 10 * ql.part + 2; k++) {
+        _ec.copy(S.pos).addScaledVector(up, -AC.gearH * 0.9).addScaledVector(rt, sd * w);
+        emit(_ec, _wv.set((Math.random() - 0.5) * 4, 0.8 + Math.random() * 1.5, (Math.random() - 0.5) * 4).addScaledVector(S.vel, 0.12), col, 1.6 + Math.random(), 4.5, 1.4 + Math.random() * 0.8, 0.6, 1.2);
+      }
+    }
+    // toprakta giderken toz
+    dustT -= dt;
+    if (S.onGround && S.V > 8 && S.surf && !S.surf.paved && S.surf.kind !== 'water' && dustT <= 0) {
+      dustT = 0.06 / ql.part; _ec.copy(S.pos).addScaledVector(up, -AC.gearH * 0.9);
+      emit(_ec, _wv.set((Math.random() - 0.5) * 3, 1 + Math.random(), (Math.random() - 0.5) * 3), 0xb39d78, 2, 3.5, 1.6, 0.45, 1);
+    }
+    // helikopter pal rüzgârı: yere yakınken halka şeklinde toz / su serpintisi
+    if (AC.type === 'heli' && S.eng > 0.45) {
+      const sf = surfaceAt(S.pos.x, S.pos.z), gh = Math.max(sf.h, 0), agl = S.pos.y - gh;
+      if (agl < 22 && sf.kind !== 'deck' && dustT <= 0) {
+        dustT = 0.035 / ql.part; const str = 1 - agl / 22, water = sf.kind === 'water' || gh < 0.6;
+        for (let k = 0; k < 3; k++) {
+          const a = Math.random() * Math.PI * 2, r = 5 + Math.random() * 7;
+          _ec.set(S.pos.x + Math.cos(a) * r, gh + 0.6, S.pos.z + Math.sin(a) * r);
+          emit(_ec, _wv.set(Math.cos(a) * 10 * str, 1.2 + Math.random() * 2, Math.sin(a) * 10 * str), water ? 0xeef5f8 : 0xb8a27c, 2.2, 4, 1.2, 0.5 * str + 0.1, 1.1);
+        }
+      }
+    }
+    // kanat ucu buhar izi (yüksek G ya da yüksek hücum açısı; yağmurda daha kolay)
+    const wet = ENV.rain ? 1 : 0;
+    if (AC.type !== 'heli' && !S.onGround && S.V > 60 && (S.nz > 4.2 - wet * 1.6 || (S.alpha > 0.2 - wet * 0.05 && S.V > 85))) {
+      const t = wingTips(), L = _ec.set(-t.hx, t.y, t.z), Rr = _ev.set(t.hx, t.y, t.z);
+      const pl = plane.localToWorld(L.clone()), pr = plane.localToWorld(Rr.clone());
+      if (vapPrev) {
+        const k = Math.max(1, Math.min(Math.round(6 * ql.part), Math.ceil(pl.distanceTo(vapPrev[0]) / 1.4)));
+        for (let j = 1; j <= k; j++) {
+          const f = j / k;
+          emit(_wv.copy(vapPrev[0]).lerp(pl, f), V3((Math.random() - 0.5) * 0.6, 0, (Math.random() - 0.5) * 0.6), 0xf4f7fa, 0.7, 1.4, 0.55, 0.55, 2);
+          emit(_wv.copy(vapPrev[1]).lerp(pr, f), V3((Math.random() - 0.5) * 0.6, 0, (Math.random() - 0.5) * 0.6), 0xf4f7fa, 0.7, 1.4, 0.55, 0.55, 2);
+        }
+      }
+      vapPrev = [pl, pr];
+    } else vapPrev = null;
+    // ses hızı yakınında buhar konisi
+    if (AC.type !== 'heli' && S.mach > 0.94 && S.mach < 1.04 && S.pos.y < 7000) {
+      for (let k = 0; k < 3; k++) {
+        const a = Math.random() * Math.PI * 2, r = 1.2 + Math.random() * 2.2;
+        _ec.set(Math.cos(a) * r, Math.sin(a) * r * 0.8, -0.5 + Math.random() * 2.5); plane.localToWorld(_ec);
+        emit(_ec, _wv.copy(S.vel).multiplyScalar(0.97), 0xf6f9fb, 2.6, 2, 0.14, 0.42, 0);
+      }
+    }
+  }
+  envPrevG = S.onGround;
+  partUpdate(dt); rainUpdate(dt); fpsFrame(dt);
+}
+// menü: gün saati / hava; ayarlar: kalite
+function renderEnvSel() {
+  const seg = (id, obj, cur, key) => { $(id).innerHTML = Object.entries(obj).map(([k, v]) => `<button data-k="${k}" class="${k === cur ? 'on' : ''}">${v.l}</button>`).join(''); $(id).dataset.key = key; };
+  seg('todSel', TOD, SET.tod, 'tod'); seg('wxSel', WX, SET.wx, 'wx');
+  seg('qSel', Object.assign({ oto: { l: 'Oto' } }, QL), SET.q, 'q');
+  $('vQ').textContent = SET.q === 'oto' ? `(şu an ${QL[qCur].l})` : '';
+}
+for (const id of ['todSel', 'wxSel', 'qSel']) $(id).addEventListener('click', e => {
+  const b = e.target.closest('[data-k]'); if (!b) return; const key = $(id).dataset.key; SET[key] = b.dataset.k; syncSettings();
+  if (key === 'q') applyQuality(SET.q === 'oto' ? 'yuksek' : SET.q); else { applyEnv(); if (key === 'wx') { windReset(); clouds.forEach(c => placeCloud(c, S.pos.x, S.pos.z, false)); } }
+  renderEnvSel();
+});
+$('sShake').addEventListener('change', e => { SET.shake = e.target.checked ? 1 : 0; syncSettings(); });
+$('sFps').addEventListener('change', e => { SET.fps = e.target.checked ? 1 : 0; syncSettings(); FPS.t = 0; FPS.n = 0; });
+applyEnv(); windReset(); applyQuality(qCur); syncSettings();
 renderProfBtn(); updateSaveBtns();
 buildTmap(); applyPlane(planeId); spawn('ayt', 'appr'); S.running = false; S.alive = true;
 clouds.forEach(c => placeCloud(c, S.pos.x, S.pos.z, false));
@@ -3438,7 +3761,7 @@ frame();
 // ilk açılışta menü rehberi
 setTimeout(() => { if (!TIPS.menu && $('overlay').style.display !== 'none' && $('menuCard').style.display !== 'none' && $('planeSel')) startTour('menu', tipMenu()); }, 700);
 // test/hata ayıklama erişimi
-window.DU = { TIPS, startTour, flightTips, S, step, input, spawn, surfaceAt, terrainH, get runways() { return runways; }, get AIRPORTS() { return AIRPORTS; }, SHIP, AC, chunks, dem, nearReady, begin, bTiles, ll2w, updateBuildings, SET, cockpitTap, get region() { return region; }, CK, CB, look, PROF, saveFlight, loadFlight, readSave, drawCard, openProf, profEvent, fireMissile, lockUpdate, missileUpdate, warnFrame, pedal, resumeFlight, toggleSettings, showMenu, WARN, input, get camMode() { return camMode; }, toggleCam, combatUpdate, combatReset, applyPlane, updraft, thermal, PLANES, renderLocs };
+window.DU = { scene, camera, glare, ENV, WIND, RAIN, PART, FPS, applyEnv, applyQuality, envFrame, emit, get qCur() { return qCur; }, TIPS, startTour, flightTips, S, step, input, spawn, surfaceAt, terrainH, get runways() { return runways; }, get AIRPORTS() { return AIRPORTS; }, SHIP, AC, chunks, dem, nearReady, begin, bTiles, ll2w, updateBuildings, SET, cockpitTap, get region() { return region; }, CK, CB, look, PROF, saveFlight, loadFlight, readSave, drawCard, openProf, profEvent, fireMissile, lockUpdate, missileUpdate, warnFrame, pedal, resumeFlight, toggleSettings, showMenu, WARN, input, get camMode() { return camMode; }, toggleCam, combatUpdate, combatReset, applyPlane, updraft, thermal, PLANES, renderLocs };
 </script>
 </body>
 </html>
