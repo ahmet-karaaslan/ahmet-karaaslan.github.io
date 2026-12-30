@@ -1,0 +1,51 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Viraj Elazığ Destek</title><link rel="stylesheet" href="/style.css"></head><body>
+<div class="band"><div class="wrap">
+  <div>
+    <div class="eyebrow">iOS oyunu · iOS game</div>
+    <h1>Viraj Elazığ Destek</h1>
+    <p class="meta">Soru, hata bildirimi ve önerileriniz için / For questions, bug reports and ideas</p>
+  </div>
+  <div class="contact">
+    <span class="label">E-posta / Email</span>
+    <span class="mail" id="mail">ahmet.karaaslan2306@gmail.com</span>
+    <button type="button" id="copy">Kopyala / Copy</button>
+  </div>
+  <p class="meta">Hata bildiriyorsanız iPhone modelinizi, iOS sürümünüzü, yolu ve aracı yazmanız çözümü hızlandırır.</p>
+  <nav><a href="#tr">Türkçe</a><a href="#en">English</a><a href="/viraj-elazig/gizlilik/">Gizlilik Politikası / Privacy Policy</a></nav>
+</div></div>
+<div class="wrap">
+<section id="tr">
+  <h2>Sık sorulan sorular</h2>
+  <h3>Bazı yollar ve araçlar neden kapalı?</h3>
+  <p>Görevleri tamamlayıp oyun içi para kazandıkça açılırlar. Hepsini hemen denemek isterseniz Ayarlar'da “Her şey açık” seçeneğini açın. Oyunda gerçek parayla satın alma yoktur.</p>
+  <h3>Araç hareket etmiyor.</h3>
+  <p>El freninin çekili olmadığını kontrol edin. Bir kez dokununca çekilir, yeniden dokununca bırakılır.</p>
+  <h3>Yoldan çıktım, nasıl dönerim?</h3>
+  <p>Ekranda çıkan “Yola dön” düğmesine dokunun.</p>
+  <h3>Aracı dışarıdan nasıl görürüm?</h3>
+  <p>Sağ üstteki kamera düğmesine dokunarak görüş açısını değiştirebilirsiniz.</p>
+  <h3>İlerlemem kaybolur mu?</h3>
+  <p>İlerlemeniz cihazınızda saklanır. Uygulamayı silerseniz ilerlemeniz de silinir.</p>
+</section>
+<section id="en">
+  <h2>Frequently asked questions</h2>
+  <h3>Why are some roads and cars locked?</h3>
+  <p>They unlock as you complete missions and earn in-game money. To try everything right away, turn on “Her şey açık” (everything unlocked) in Settings. The game has no real-money purchases.</p>
+  <h3>The car doesn't move.</h3>
+  <p>Check that the handbrake is off. Tap it once to engage it and tap again to release it.</p>
+  <h3>I left the road. How do I get back?</h3>
+  <p>Tap the “Yola dön” (back to road) button that appears on the screen.</p>
+  <h3>How do I see the car from outside?</h3>
+  <p>Tap the camera button at the top right to change the view.</p>
+  <h3>Will I lose my progress?</h3>
+  <p>Progress is stored on your device. Deleting the app also deletes your progress.</p>
+</section>
+</div>
+<script>
+document.getElementById('copy').addEventListener('click', function () {
+  var btn = this, text = document.getElementById('mail').textContent;
+  function selectIt() { var r = document.createRange(); r.selectNodeContents(document.getElementById('mail')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  try { navigator.clipboard.writeText(text).then(function () { btn.textContent = 'Kopyalandı / Copied'; }, selectIt); } catch (e) { selectIt(); }
+});
+</script>
+</body></html>
