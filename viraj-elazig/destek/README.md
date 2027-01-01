@@ -29,6 +29,18 @@ Sağ üstteki kamera düğmesine dokunarak görüş açısını değiştirebilir
 
 “İNDİR” düğmesine dokunun; uçak boş bir iniş şeridine iner. “BIRAK” ile kumandayı geri alabilirsiniz.
 
+### Helikopteri nasıl kullanırım?
+
+Menüde araçların en sağındaki Kerkenez’i seçin. Sağdaki kolu yukarı itince yükselir, bırakınca havada durur. “İNDİR” düğmesine dokununca uygun bir yere iner.
+
+### Oyun takılıyor ya da telefon ısınıyor.
+
+Ayarlar'da “Doğa ayrıntısı” seçeneğini kapatın. Yetmezse “Sinematik görüntü” seçeneğini de Kapalı yapın.
+
+### Videomu nasıl kaydederim?
+
+Videoyu hazırladıktan sonra paylaşma ekranında “Videoyu Kaydet”i seçin. Uygulama yalnızca Fotoğraflar’a ekleme izni ister; izin vermediyseniz iPhone Ayarları’ndan açabilirsiniz.
+
 ### Oyunun dilini nasıl değiştiririm?
 
 Ayarlar'da “Dil” satırından Türkçe veya English seçin.
@@ -62,6 +74,18 @@ Tap the camera button at the top right to change the view.
 ### How do I land the plane?
 
 Tap “LAND” and the plane comes down on a clear landing strip. Tap “CANCEL” to take back control.
+
+### How do I use the helicopter?
+
+Choose Kerkenez at the far right of the vehicles in the menu. Push the right-hand lever up to climb; let go to hover. Tap “LAND” to land at a suitable spot.
+
+### The game stutters or my phone gets warm.
+
+Turn off “Nature detail” in Settings. If that is not enough, set “Cinematic look” to Off too.
+
+### How do I save my video?
+
+After the video is ready, choose “Save Video” on the share screen. The app asks only for permission to add items to Photos; if you declined, you can allow it in iPhone Settings.
 
 ### How do I change the language?
 
