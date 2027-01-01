@@ -1,6 +1,6 @@
 # Viraj Elazığ Gizlilik Politikası
 
-Son güncelleme: 30 Aralık 2026 · Last updated: December 30, 2026
+Son güncelleme: 1 Ocak 2027 · Last updated: January 1, 2027
 
 ## Türkçe
 
@@ -17,6 +17,10 @@ Oyun ilerlemeniz (görevler, yıldızlar, oyun içi para, açılan yollar ve ara
 ### Apple’ın topladığı bilgiler
 
 iPhone ayarlarınızda geliştiricilerle paylaşıma izin verdiyseniz Apple, çökme raporlarını ve kullanım istatistiklerini kendi kurallarına göre bizimle paylaşabilir. Bu raporlarda adınız veya iletişim bilgileriniz bulunmaz. Ayrıntılar: [Apple Gizlilik Politikası](https://www.apple.com/legal/privacy/).
+
+### Video ve fotoğraf paylaşma
+
+Oyunda hazırladığınız video ve görüntüler cihazınızda oluşturulur; bize gönderilmez. Bunları Fotoğraflar’a kaydetmek isterseniz uygulama yalnızca ekleme izni ister; fotoğraf arşivinizi göremez ve okuyamaz. Paylaşırsanız dosya, yalnızca sizin seçtiğiniz uygulamaya gider ve o uygulamanın gizlilik kuralları geçerli olur.
 
 ### Haritalar ve internet
 
@@ -53,6 +57,10 @@ Your game progress (missions, stars, in-game money, unlocked roads and cars, car
 ### Information collected by Apple
 
 If you chose in your iPhone settings to share with app developers, Apple may share crash reports and usage statistics with us under its own rules. These reports do not include your name or contact details. See the [Apple Privacy Policy](https://www.apple.com/legal/privacy/).
+
+### Saving and sharing videos and pictures
+
+Videos and pictures you make in the game are created on your device and are not sent to us. If you choose to save them to Photos, the app asks only for permission to add items; it cannot see or read your photo library. If you share one, the file goes only to the app you choose, and that app’s own privacy rules apply.
 
 ### Maps and internet
 
