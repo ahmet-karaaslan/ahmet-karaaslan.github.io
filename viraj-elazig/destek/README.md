@@ -1,4 +1,4 @@
-# Viraj Elazığ Destek
+# Elazığ Simülatör Destek
 
 Soru, hata bildirimi ve önerileriniz için / For questions, bug reports and ideas
 
@@ -31,7 +31,7 @@ Sağ üstteki kamera düğmesine dokunarak görüş açısını değiştirebilir
 
 ### Helikopteri nasıl kullanırım?
 
-Menüde araçların en sağındaki Kerkenez’i seçin. Sağdaki kolu yukarı itince yükselir, bırakınca havada durur. “İNDİR” düğmesine dokununca uygun bir yere iner.
+Ana sayfada Helikopter’e dokunun, sonra “Uç”u seçin. Sağdaki kolu yukarı itince yükselir, bırakınca havada durur. “İNDİR” düğmesine dokununca uygun bir yere iner.
 
 ### Oyun takılıyor ya da telefon ısınıyor.
 
@@ -77,7 +77,7 @@ Tap “LAND” and the plane comes down on a clear landing strip. Tap “CANCEL�
 
 ### How do I use the helicopter?
 
-Choose Kerkenez at the far right of the vehicles in the menu. Push the right-hand lever up to climb; let go to hover. Tap “LAND” to land at a suitable spot.
+Tap Helicopter on the main menu, then “Fly”. Push the right-hand lever up to climb; let go to hover. Tap “LAND” to land at a suitable spot.
 
 ### The game stutters or my phone gets warm.
 

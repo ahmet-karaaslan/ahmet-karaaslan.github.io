@@ -1,10 +1,10 @@
-# Viraj Elazığ Gizlilik Politikası
+# Elazığ Simülatör Gizlilik Politikası
 
-Son güncelleme: 1 Ocak 2027 · Last updated: January 1, 2027
+Son güncelleme: 2 Ocak 2027 · Last updated: January 2, 2027
 
 ## Türkçe
 
-Bu politika, Viraj Elazığ adlı iOS oyununun (“uygulama”) hangi bilgileri nasıl kullandığını açıklar.
+Bu politika, Elazığ Simülatör adlı iOS oyununun (“uygulama”) hangi bilgileri nasıl kullandığını açıklar.
 
 ### Topladığımız bilgiler
 
@@ -44,7 +44,7 @@ Sorularınız için [Destek sayfasını](../destek/README.md) kullanabilirsiniz.
 
 ## English
 
-This policy explains what information the iOS game Viraj Elazığ (“the app”) uses and how.
+This policy explains what information the iOS game Elazığ Simulator (“the app”) uses and how.
 
 ### Information we collect
 
